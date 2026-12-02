@@ -1,0 +1,32 @@
+name: Bunny APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip -q BunnyProject_Upgrade1.zip -d bunny-src
+
+      - name: Build APK
+        working-directory: bunny-src
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bunny-APK
+          path: bunny-src/app/build/outputs/apk/debug/app-debug.apk
