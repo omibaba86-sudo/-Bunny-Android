@@ -1,0 +1,84 @@
+package com.example.myapplication;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * Small on-device conversation memory for Bunny.
+ * Keeps only the latest six user/assistant exchanges.
+ */
+public final class ChatMemory {
+    private static final String PREFS = "bunny_chat_memory";
+    private static final String KEY_HISTORY = "history";
+    private static final int MAX_MESSAGES = 12;
+    private static final int MAX_CONTEXT_CHARS = 4200;
+
+    private ChatMemory() { }
+
+    public static String buildContext(Context context) {
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray history = new JSONArray(prefs.getString(KEY_HISTORY, "[]"));
+            StringBuilder out = new StringBuilder();
+            int start = Math.max(0, history.length() - MAX_MESSAGES);
+
+            for (int i = start; i < history.length(); i++) {
+                JSONObject item = history.optJSONObject(i);
+                if (item == null) continue;
+                String role = item.optString("role", "");
+                String content = item.optString("content", "").trim();
+                if (content.isEmpty()) continue;
+                String label = "assistant".equals(role) ? "Bunny" : "वापरकर्ता";
+                out.append(label).append(": ").append(content).append("\n");
+            }
+
+            if (out.length() == 0) return "";
+            String value = out.toString();
+            if (value.length() > MAX_CONTEXT_CHARS) {
+                value = value.substring(value.length() - MAX_CONTEXT_CHARS);
+            }
+            return "\n\nमागील संभाषणाचा संदर्भ (याच संभाषणाचा भाग म्हणून वापर):\n"
+                    + value
+                    + "संदर्भातील आधीची माहिती उपयोगी असेल तेव्हाच वापर; नवीन प्रश्नाला प्राधान्य दे.\n";
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    public static void addTurn(Context context, String userMessage, String assistantMessage) {
+        if (userMessage == null || userMessage.trim().isEmpty()
+                || assistantMessage == null || assistantMessage.trim().isEmpty()) return;
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray old = new JSONArray(prefs.getString(KEY_HISTORY, "[]"));
+            JSONArray next = new JSONArray();
+
+            for (int i = Math.max(0, old.length() - (MAX_MESSAGES - 2)); i < old.length(); i++) {
+                JSONObject item = old.optJSONObject(i);
+                if (item != null) next.put(item);
+            }
+
+            JSONObject user = new JSONObject();
+            user.put("role", "user");
+            user.put("content", userMessage.trim());
+            next.put(user);
+
+            JSONObject assistant = new JSONObject();
+            assistant.put("role", "assistant");
+            assistant.put("content", assistantMessage.trim());
+            next.put(assistant);
+
+            prefs.edit().putString(KEY_HISTORY, next.toString()).apply();
+        } catch (Exception ignored) {
+            // Chat memory must never prevent Bunny from answering.
+        }
+    }
+
+    public static void clear(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().remove(KEY_HISTORY).apply();
+    }
+}
