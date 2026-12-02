@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,21 +19,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: gradle/actions/setup-gradle@v4
+
       - name: Extract Bunny project
         run: |
           ZIP=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
           test -n "$ZIP"
           mkdir source
           unzip -q "$ZIP" -d source
-          echo "PROJECT_DIR=$(dirname "$(find source -name gradlew -type f | head -n 1)")" >> "$GITHUB_ENV"
+          PROJECT_DIR=$(dirname "$(find source -name gradlew -type f | head -n 1)")
+          test -f "$PROJECT_DIR/gradlew"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build Bunny APK
         run: |
           cd "$PROJECT_DIR"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: Bunny-Debug-APK
           path: source/**/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
