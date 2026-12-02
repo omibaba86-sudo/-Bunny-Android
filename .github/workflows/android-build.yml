@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -30,6 +30,19 @@ jobs:
           PROJECT_DIR=$(dirname "$(find source -name gradlew -type f | head -n 1)")
           test -f "$PROJECT_DIR/gradlew"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Publish extracted source to repository
+        run: |
+          if [ ! -d app/src/main ]; then
+            rsync -a --exclude='.git' --exclude='.github' "$PROJECT_DIR/" ./
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Import Bunny Android source from project archive"
+              git push origin HEAD:main
+            fi
+          fi
 
       - name: Build Bunny APK
         run: |
