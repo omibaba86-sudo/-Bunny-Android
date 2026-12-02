@@ -75,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
     private Button creatorModeButton;
     private TextView modeStatusText;
     private String selectedExpertMode = "AUTO";
+    private String pendingUserMessage = "";
 
 
     /*
@@ -155,7 +156,7 @@ public class MainActivity extends AppCompatActivity {
         codingModeButton.setOnClickListener(v -> selectExpertMode("CODING"));
         editingModeButton.setOnClickListener(v -> selectExpertMode("EDITING"));
         creatorModeButton.setOnClickListener(v -> selectExpertMode("APP_GAME"));
-        selectExpertMode("AUTO");
+        selectExpertMode(getSharedPreferences("bunny_settings", MODE_PRIVATE).getString("expert_mode", "AUTO"));
 
 
         /*
@@ -450,6 +451,14 @@ public class MainActivity extends AppCompatActivity {
                         .trim();
 
 
+        if (message.equalsIgnoreCase("clear chat") || message.equalsIgnoreCase("clear chat history") || message.equals("संभाषण साफ कर")) {
+            ChatMemory.clear(this);
+            responseText.setText("जुना chat context साफ केला भाऊ. आता नव्याने सुरू करूया.");
+            speak("जुना chat context साफ केला");
+            messageInput.setText("");
+            return;
+        }
+
         /*
          * EMPTY
          */
@@ -502,6 +511,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void selectExpertMode(String mode) {
         selectedExpertMode = mode;
+        getSharedPreferences("bunny_settings", MODE_PRIVATE).edit().putString("expert_mode", mode).apply();
         String label;
         switch (mode) {
             case "TRADING":
@@ -582,7 +592,8 @@ public class MainActivity extends AppCompatActivity {
                         "तज्ज्ञाची भूमिका घे. मोठे काम छोटे टप्पे करून प्रत्यक्ष पूर्ण करण्यावर लक्ष दे. ";
                 break;
         }
-        return common + expert + "\n\nवापरकर्त्याचा प्रश्न: " + userMessage;
+        String conversationContext = ChatMemory.buildContext(this);
+        return common + expert + conversationContext + "\n\nवापरकर्त्याचा प्रश्न: " + userMessage;
     }
 
     /*
@@ -594,6 +605,8 @@ public class MainActivity extends AppCompatActivity {
     private void askAIAndShow(
             String message
     ) {
+
+        pendingUserMessage = message;
 
         new Thread(() -> {
 
@@ -1330,6 +1343,11 @@ public class MainActivity extends AppCompatActivity {
         final String finalAnswer =
                 answer.trim();
 
+
+        if (!pendingUserMessage.trim().isEmpty()) {
+            ChatMemory.addTurn(this, pendingUserMessage, finalAnswer);
+            pendingUserMessage = "";
+        }
 
         responseText.setText(
                 finalAnswer
