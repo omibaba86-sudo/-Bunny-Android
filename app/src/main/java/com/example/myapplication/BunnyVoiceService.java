@@ -23,6 +23,7 @@ public class BunnyVoiceService extends Service {
             "bunny_voice_channel";
 
     private static final int NOTIFICATION_ID = 1001;
+    public static final String ACTION_RESUME_LISTENING = "com.example.myapplication.action.RESUME_LISTENING";
 
     private SpeechRecognizer speechRecognizer;
 
@@ -521,6 +522,14 @@ public class BunnyVoiceService extends Service {
             Intent intent,
             int flags,
             int startId) {
+
+        if (intent != null && ACTION_RESUME_LISTENING.equals(intent.getAction())) {
+            wakeDetected = false;
+            openingBunny = false;
+            listening = false;
+            restartListening();
+            return START_STICKY;
+        }
 
         if (!destroyed &&
                 !wakeDetected &&
