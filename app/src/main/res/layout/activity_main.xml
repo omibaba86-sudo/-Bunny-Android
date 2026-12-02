@@ -136,6 +136,17 @@
         </LinearLayout>
     </HorizontalScrollView>
 
+    <Button
+        android:id="@+id/cryptoDashboardButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:text="₿  BUNNY CRYPTO AI  •  Market Scanner"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:backgroundTint="#5546D8" />
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
