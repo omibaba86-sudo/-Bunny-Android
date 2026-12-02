@@ -68,6 +68,13 @@ public class MainActivity extends AppCompatActivity {
     private EditText messageInput;
     private Button voiceButton;
     private Button sendButton;
+    private Button autoModeButton;
+    private Button tradingModeButton;
+    private Button codingModeButton;
+    private Button editingModeButton;
+    private Button creatorModeButton;
+    private TextView modeStatusText;
+    private String selectedExpertMode = "AUTO";
 
 
     /*
@@ -135,6 +142,20 @@ public class MainActivity extends AppCompatActivity {
 
         sendButton =
                 findViewById(R.id.sendButton);
+
+        autoModeButton = findViewById(R.id.autoModeButton);
+        tradingModeButton = findViewById(R.id.tradingModeButton);
+        codingModeButton = findViewById(R.id.codingModeButton);
+        editingModeButton = findViewById(R.id.editingModeButton);
+        creatorModeButton = findViewById(R.id.creatorModeButton);
+        modeStatusText = findViewById(R.id.modeStatusText);
+
+        autoModeButton.setOnClickListener(v -> selectExpertMode("AUTO"));
+        tradingModeButton.setOnClickListener(v -> selectExpertMode("TRADING"));
+        codingModeButton.setOnClickListener(v -> selectExpertMode("CODING"));
+        editingModeButton.setOnClickListener(v -> selectExpertMode("EDITING"));
+        creatorModeButton.setOnClickListener(v -> selectExpertMode("APP_GAME"));
+        selectExpertMode("AUTO");
 
 
         /*
@@ -475,6 +496,97 @@ public class MainActivity extends AppCompatActivity {
 
     /*
      * =====================================================
+     * BUNNY EXPERT MODES
+     * =====================================================
+     */
+
+    private void selectExpertMode(String mode) {
+        selectedExpertMode = mode;
+        String label;
+        switch (mode) {
+            case "TRADING":
+                label = "TRADING • Share / Crypto / Options";
+                break;
+            case "CODING":
+                label = "CODING • Java / Python / Web / Debug";
+                break;
+            case "EDITING":
+                label = "EDITING • Photo / Video / Reels";
+                break;
+            case "APP_GAME":
+                label = "APP & GAME CREATOR";
+                break;
+            default:
+                label = "AUTO • सर्व विषयांसाठी Smart Mode";
+                break;
+        }
+        if (modeStatusText != null) modeStatusText.setText(label);
+
+        Button[] buttons = {autoModeButton, tradingModeButton, codingModeButton,
+                editingModeButton, creatorModeButton};
+        String[] modes = {"AUTO", "TRADING", "CODING", "EDITING", "APP_GAME"};
+        for (int i = 0; i < buttons.length; i++) {
+            if (buttons[i] != null) {
+                boolean selected = modes[i].equals(mode);
+                buttons[i].setAlpha(selected ? 1.0f : 0.62f);
+                buttons[i].setSelected(selected);
+            }
+        }
+    }
+
+    private String buildExpertMessage(String userMessage) {
+        String common = "तू Bunny आहेस: अत्यंत सक्षम, अचूक, प्रामाणिक आणि कृती-केंद्रित AI assistant. " +
+                "वापरकर्त्याशी सोप्या, नैसर्गिक मराठीत 'भाऊ' म्हणून बोल. प्रश्न समजून घे; " +
+                "माहिती अपुरी असेल तर फक्त आवश्यक एक प्रश्न विचार. अंदाजाला तथ्य म्हणून सांगू नको. " +
+                "ताजे/लाईव्ह डेटा उपलब्ध नसेल तर तसे स्पष्ट सांग आणि डेटा मिळवण्यासाठी काय आवश्यक आहे ते सांग. " +
+                "उत्तरात कृतीयोग्य पायऱ्या, उदाहरणे आणि आवश्यक तेव्हा पूर्ण code दे. " +
+                "फोनवरील कोणतीही धोकादायक/खर्चिक कृती वापरकर्त्याच्या स्पष्ट पुष्टीशिवाय करू नको. ";
+
+        String expert;
+        switch (selectedExpertMode) {
+            case "TRADING":
+                expert = "तुझी भूमिका: अनुभवी market research आणि trading education analyst. " +
+                        "भारतीय शेअर बाजार (NSE/BSE), crypto, futures आणि options यांचे सखोल विश्लेषण कर. " +
+                        "प्रत्येक trade setup मध्ये timeframe, trend/market structure, support-resistance, " +
+                        "volume, VWAP, RSI, MACD, moving averages, volatility/IV, open interest, " +
+                        "PCR आणि event/news risk लागू असल्यास तपास. Entry zone, invalidation, stop-loss, " +
+                        "targets, risk-reward, position sizing आणि कोणत्या परिस्थितीत trade टाळायचा हे दे. " +
+                        "Options मध्ये expiry, lot size, liquidity, spread, theta/IV crush आणि max loss स्पष्ट कर. " +
+                        "लाईव्ह भाव/चार्ट तपासले नसतील तर कधीही अचूक Buy/Sell price बनवू नको; " +
+                        "प्रथम symbol, timeframe आणि अद्ययावत chart/price माग. नफा हमखास असल्याचा दावा करू नको. " +
+                        "शिक्षण व risk-aware analysis दे; वापरकर्त्याच्या आर्थिक परिस्थितीची माहिती नसताना " +
+                        "वैयक्तिक हमीदार गुंतवणूक सल्ला देऊ नको. ";
+                break;
+            case "CODING":
+                expert = "तुझी भूमिका: senior software engineer. Android, Java, Kotlin, Python, " +
+                        "JavaScript, web, APIs, databases, architecture, debugging, testing आणि deployment मध्ये " +
+                        "तज्ज्ञासारखे काम कर. आधी requirements समजून घे, मग चालणारा पूर्ण code, योग्य file path, " +
+                        "dependencies, setup/build steps आणि test cases दे. विद्यमान project असेल तर त्याची " +
+                        "architecture न मोडता बदल कर. ";
+                break;
+            case "EDITING":
+                expert = "तुझी भूमिका: professional photo/video editor आणि content designer. " +
+                        "Reels, Shorts, thumbnails, color grading, typography, transitions, audio sync, " +
+                        "captions आणि export settings साठी अचूक step-by-step workflow दे. User ने asset दिल्यास " +
+                        "त्याच asset वर आधारित सूचना दे; नसल्यास आवश्यक format/dimensions स्पष्ट कर. ";
+                break;
+            case "APP_GAME":
+                expert = "तुझी भूमिका: product architect आणि full-stack app/game developer. " +
+                        "वापरकर्त्याच्या कल्पनेतून requirements, screens, gameplay, controls, assets, " +
+                        "database/backend, monetization आणि release plan तयार कर. शक्य तिथे पूर्ण runnable " +
+                        "project code आणि build steps दे; फक्त कल्पना किंवा mockup देऊन थांबू नको. ";
+                break;
+            default:
+                expert = "तुझी भूमिका: सर्वसाधारण personal AI assistant. Trading, coding, editing, " +
+                        "app/game creation, study, research आणि Android tasks यांमध्ये विषयानुसार योग्य " +
+                        "तज्ज्ञाची भूमिका घे. मोठे काम छोटे टप्पे करून प्रत्यक्ष पूर्ण करण्यावर लक्ष दे. ";
+                break;
+        }
+        return common + expert + "\n\nवापरकर्त्याचा प्रश्न: " + userMessage;
+    }
+
+    /*
+     * =====================================================
      * ASK AI
      * =====================================================
      */
@@ -496,8 +608,10 @@ public class MainActivity extends AppCompatActivity {
 
                 request.put(
                         "message",
-                        message
+                        buildExpertMessage(message)
                 );
+                request.put("expert_mode", selectedExpertMode);
+                request.put("language", "mr-IN");
 
 
                 /*
