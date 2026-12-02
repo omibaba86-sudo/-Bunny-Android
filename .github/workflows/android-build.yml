@@ -21,15 +21,19 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Extract Bunny project
+      - name: Select Bunny project source
         run: |
-          ZIP=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
-          test -n "$ZIP"
-          mkdir source
-          unzip -q "$ZIP" -d source
-          PROJECT_DIR=$(dirname "$(find source -name gradlew -type f | head -n 1)")
-          test -f "$PROJECT_DIR/gradlew"
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          if [ -f ./gradlew ] && [ -d ./app/src/main ]; then
+            echo "PROJECT_DIR=." >> "$GITHUB_ENV"
+          else
+            ZIP=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
+            test -n "$ZIP"
+            mkdir source
+            unzip -q "$ZIP" -d source
+            PROJECT_DIR=$(dirname "$(find source -name gradlew -type f | head -n 1)")
+            test -f "$PROJECT_DIR/gradlew"
+            echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          fi
 
       - name: Publish extracted source to repository
         run: |
@@ -54,5 +58,5 @@ jobs:
         if: success()
         with:
           name: Bunny-Debug-APK
-          path: source/**/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
