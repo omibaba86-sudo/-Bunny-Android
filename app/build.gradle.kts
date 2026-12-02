@@ -48,11 +48,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.myapplication"
+        applicationId = "com.example.bunnyupgrade"
         minSdk = 21 
         targetSdk = 36  
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         
         vectorDrawables { 
             useSupportLibrary = true
