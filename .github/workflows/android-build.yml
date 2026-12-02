@@ -60,5 +60,3 @@ jobs:
           name: Bunny-Debug-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-
-# Build trigger enabled
