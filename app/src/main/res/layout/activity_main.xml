@@ -1,64 +1,213 @@
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="16dp"
-    android:background="#101010">
+    android:background="#080D18">
 
-    <TextView
-        android:id="@+id/titleText"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Bunny ❤️"
-        android:textColor="#FFFFFF"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:padding="12dp"/>
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingTop="4dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="🐰"
+            android:textSize="28sp"
+            android:background="@drawable/bunny_avatar" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="12dp">
+
+            <TextView
+                android:id="@+id/titleText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="BUNNY AI"
+                android:textColor="#F4F6FF"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.06" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="तुझा Smart Personal Assistant"
+                android:textColor="#9BA8C4"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="● ONLINE"
+            android:textColor="#64E6B2"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/modeStatusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:padding="12dp"
+        android:background="@drawable/bunny_panel"
+        android:text="AUTO • सर्व विषयांसाठी Smart Mode"
+        android:textColor="#DCE4FF"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:scrollbars="none"
+        android:fillViewport="false">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/autoModeButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="6dp"
+                android:text="✨ AUTO"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#6557E8" />
+
+            <Button
+                android:id="@+id/tradingModeButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="6dp"
+                android:text="📈 TRADING"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#263653" />
+
+            <Button
+                android:id="@+id/codingModeButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="6dp"
+                android:text="💻 CODING"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#263653" />
+
+            <Button
+                android:id="@+id/editingModeButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="6dp"
+                android:text="🎬 EDITING"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#263653" />
+
+            <Button
+                android:id="@+id/creatorModeButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:text="🎮 APP / GAME"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#263653" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="7dp"
+        android:text="तुझं काम सांग, Bunny सुरू आहे"
+        android:textColor="#AAB7D2"
+        android:textSize="13sp" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:background="@drawable/bunny_panel"
+        android:padding="6dp">
 
         <TextView
             android:id="@+id/responseText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="नमस्कार भाऊ! 👋&#10;&#10;मी Bunny आहे. काय मदत करू?"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
-            android:padding="12dp"/>
+            android:minHeight="180dp"
+            android:text="नमस्कार भाऊ! 👋&#10;&#10;मी Bunny आहे. Trading, Coding, Editing किंवा App/Game तयार करायचं असेल तर सांग. आपण step-by-step करूया."
+            android:textColor="#F0F3FF"
+            android:textSize="16sp"
+            android:lineSpacingExtra="5dp"
+            android:padding="14dp" />
     </ScrollView>
 
     <EditText
         android:id="@+id/messageInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="भाऊ, इथे तुमचा प्रश्न लिहा..."
+        android:minHeight="54dp"
+        android:layout_marginTop="12dp"
+        android:hint="भाऊ, काय तयार करायचं किंवा शिकायचं?"
         android:textColor="#FFFFFF"
-        android:textColorHint="#AAAAAA"
-        android:background="#252525"
+        android:textColorHint="#8794B0"
+        android:background="@drawable/bunny_input"
         android:padding="14dp"
-        android:inputType="textMultiLine"/>
+        android:inputType="textCapSentences|textMultiLine"
+        android:maxLines="4" />
 
-    <Button
-        android:id="@+id/voiceButton"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="🎤 बोलून विचारा"
-        android:textSize="16sp"
-        android:layout_marginTop="10dp"/>
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
 
-    <Button
-        android:id="@+id/sendButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="पाठवा  ➤"
-        android:textSize="16sp"
-        android:layout_marginTop="10dp"/>
+        <Button
+            android:id="@+id/voiceButton"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:text="🎤 बोलून सांग"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:backgroundTint="#263653" />
 
+        <Button
+            android:id="@+id/sendButton"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:text="पाठवा  ➤"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:backgroundTint="#6557E8" />
+    </LinearLayout>
 </LinearLayout>
