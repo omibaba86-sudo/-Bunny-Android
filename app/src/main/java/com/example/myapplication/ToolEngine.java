@@ -66,6 +66,25 @@ public class ToolEngine {
                 case "get_battery":
                     return getBatteryStatus();
 
+                case "web_search":
+                case "search_web":
+                    return searchWeb(args);
+
+                case "open_website":
+                case "open_url":
+                    return openWebsite(args);
+
+                case "search_maps":
+                case "navigate":
+                    return searchMaps(args);
+
+                case "send_sms":
+                case "send_message":
+                    return composeSms(args);
+
+                case "whatsapp_message":
+                    return composeWhatsApp(args);
+
                 default:
                     return "हा action Bunny मध्ये अजून उपलब्ध नाही.";
             }
@@ -1088,6 +1107,113 @@ public class ToolEngine {
         }
     }
 
+
+    // ============================================================
+    // WEB SEARCH
+    // ============================================================
+
+    private String searchWeb(JSONObject args) {
+        String query = args.optString("query", args.optString("search_query", "")).trim();
+        if (query.isEmpty()) return "काय शोधायचं आहे ते सांगा भाऊ.";
+        try {
+            Uri uri = Uri.parse("https://www.google.com/search")
+                    .buildUpon().appendQueryParameter("q", query).build();
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return query + " साठी Google search उघडला.";
+        } catch (Exception e) {
+            return "Search उघडता आला नाही.";
+        }
+    }
+
+    // ============================================================
+    // OPEN WEBSITE
+    // ============================================================
+
+    private String openWebsite(JSONObject args) {
+        String address = args.optString("url", args.optString("website", "")).trim();
+        if (address.isEmpty()) return "कोणती website उघडायची ते सांगा.";
+        if (!address.matches("(?i)^https?://.*")) address = "https://" + address;
+        try {
+            Uri uri = Uri.parse(address);
+            if (uri.getHost() == null) return "Website address योग्य नाही.";
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return uri.getHost() + " उघडत आहे.";
+        } catch (Exception e) {
+            return "Website उघडता आली नाही.";
+        }
+    }
+
+    // ============================================================
+    // MAP SEARCH / NAVIGATION
+    // ============================================================
+
+    private String searchMaps(JSONObject args) {
+        String place = args.optString("destination",
+                args.optString("query", args.optString("place", ""))).trim();
+        if (place.isEmpty()) return "कुठे जायचं आहे ते सांगा भाऊ.";
+        try {
+            Uri uri = Uri.parse("https://www.google.com/maps/dir/")
+                    .buildUpon().appendQueryParameter("api", "1")
+                    .appendQueryParameter("destination", place)
+                    .build();
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.setPackage("com.google.android.apps.maps");
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                context.startActivity(intent);
+            } catch (Exception noMapsApp) {
+                intent.setPackage(null);
+                context.startActivity(intent);
+            }
+            return place + " साठी Maps route उघडला.";
+        } catch (Exception e) {
+            return "Maps उघडता आले नाही.";
+        }
+    }
+
+    // ============================================================
+    // SMS COMPOSER (USER REVIEWS AND SENDS)
+    // ============================================================
+
+    private String composeSms(JSONObject args) {
+        String number = args.optString("number", args.optString("phone", "")).trim();
+        String message = args.optString("message", args.optString("text", "")).trim();
+        if (number.isEmpty()) return "SMS साठी फोन नंबर सांगा.";
+        try {
+            Uri uri = Uri.fromParts("smsto", number, null);
+            Intent intent = new Intent(Intent.ACTION_SENDTO, uri);
+            intent.putExtra("sms_body", message);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return "SMS तयार केला आहे. पाठवण्यापूर्वी तपासून Send दाबा.";
+        } catch (Exception e) {
+            return "SMS app उघडता आला नाही.";
+        }
+    }
+
+    // ============================================================
+    // WHATSAPP MESSAGE COMPOSER
+    // ============================================================
+
+    private String composeWhatsApp(JSONObject args) {
+        String number = args.optString("number", args.optString("phone", "")).replaceAll("[^0-9+]", "");
+        String message = args.optString("message", args.optString("text", "")).trim();
+        if (number.isEmpty()) return "WhatsApp साठी नंबर सांगा.";
+        try {
+            Uri uri = Uri.parse("https://wa.me/" + number.replace("+", ""))
+                    .buildUpon().appendQueryParameter("text", message).build();
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return "WhatsApp chat उघडली. Message तपासून Send करा.";
+        } catch (Exception e) {
+            return "WhatsApp chat उघडता आली नाही.";
+        }
+    }
 
     // ============================================================
     // STRING MATCH HELPER
