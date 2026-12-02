@@ -678,18 +678,6 @@ public class ToolEngine {
         }
 
 
-        if (
-                ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.CALL_PHONE
-                )
-                        != PackageManager.PERMISSION_GRANTED
-        ) {
-
-            return "Call permission आवश्यक आहे.";
-        }
-
-
         String number =
                 findContactNumber(name);
 
@@ -708,7 +696,7 @@ public class ToolEngine {
 
             Intent callIntent =
                     new Intent(
-                            Intent.ACTION_CALL
+                            Intent.ACTION_DIAL
                     );
 
 
@@ -731,7 +719,7 @@ public class ToolEngine {
 
 
             return name +
-                    " ला call सुरू केला.";
+                    " चा नंबर dialer मध्ये उघडला. Call करण्यापूर्वी तपासून Call दाबा.";
 
         } catch (Exception e) {
 
