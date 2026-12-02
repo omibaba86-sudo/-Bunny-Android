@@ -11,7 +11,7 @@
         android:id="@+id/titleText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="AI Assistant"
+        android:text="Bunny ❤️"
         android:textColor="#FFFFFF"
         android:textSize="28sp"
         android:textStyle="bold"
@@ -28,7 +28,7 @@
             android:id="@+id/responseText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Hello! 👋&#10;&#10;I am your AI Assistant."
+            android:text="नमस्कार भाऊ! 👋&#10;&#10;मी Bunny आहे. काय मदत करू?"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:padding="12dp"/>
@@ -38,7 +38,7 @@
         android:id="@+id/messageInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Ask me anything..."
+        android:hint="भाऊ, इथे तुमचा प्रश्न लिहा..."
         android:textColor="#FFFFFF"
         android:textColorHint="#AAAAAA"
         android:background="#252525"
@@ -57,7 +57,7 @@
         android:id="@+id/sendButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="SEND"
+        android:text="पाठवा  ➤"
         android:textSize="16sp"
         android:layout_marginTop="10dp"/>
 
