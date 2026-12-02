@@ -1877,6 +1877,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
+    private void resumeWakeListener() {
+        try {
+            Intent intent = new Intent(this, BunnyVoiceService.class);
+            intent.setAction(BunnyVoiceService.ACTION_RESUME_LISTENING);
+            startService(intent);
+        } catch (Exception ignored) {
+            // The foreground listener may be unavailable on some Android builds.
+        }
+    }
+
     /*
      * =====================================================
      * ACTIVITY PAUSE
@@ -1898,6 +1908,8 @@ public class MainActivity extends AppCompatActivity {
 
             stopVoiceRecognizer();
         }
+
+        resumeWakeListener();
     }
 
 
