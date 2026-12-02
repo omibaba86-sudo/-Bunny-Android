@@ -1,0 +1,1151 @@
+package com.example.myapplication;
+
+import android.Manifest;
+import android.content.Context;
+import android.media.AudioManager;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.AlarmClock;
+import android.provider.ContactsContract;
+import android.provider.Settings;
+
+import androidx.core.content.ContextCompat;
+
+import android.icu.text.Transliterator;
+
+import org.json.JSONObject;
+
+import java.util.List;
+import java.util.Locale;
+
+public class ToolEngine {
+
+    private final Context context;
+
+    public ToolEngine(Context context) {
+        this.context = context;
+    }
+
+    // ============================================================
+    // MAIN TOOL ROUTER
+    // ============================================================
+
+    public String execute(String tool, JSONObject args) {
+
+        try {
+
+            if (tool == null || tool.trim().isEmpty()) {
+                return "Bunny ला कोणता action करायचा ते समजलं नाही.";
+            }
+
+            if (args == null) {
+                args = new JSONObject();
+            }
+
+            switch (tool) {
+
+                case "open_settings":
+                    return openSettings();
+
+                case "open_app":
+                    return openApp(args);
+
+                case "set_alarm":
+                    return setAlarm(args);
+
+                case "call_contact":
+                    return callContact(args);
+
+                case "set_volume":
+                    return setVolume(args);
+
+                case "get_battery":
+                    return getBatteryStatus();
+
+                default:
+                    return "हा action Bunny मध्ये अजून उपलब्ध नाही.";
+            }
+
+        } catch (Exception e) {
+
+            return "Action execute करता आला नाही: "
+                    + safeMessage(e);
+        }
+    }
+
+
+    // ============================================================
+    // SETTINGS
+    // ============================================================
+
+    private String openSettings() {
+
+        try {
+
+            Intent intent =
+                    new Intent(Settings.ACTION_SETTINGS);
+
+            intent.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK
+            );
+
+            context.startActivity(intent);
+
+            return "Settings उघडले.";
+
+        } catch (Exception e) {
+
+            return "Settings उघडता आली नाही.";
+        }
+    }
+
+
+    // ============================================================
+    // OPEN APP
+    // ============================================================
+
+    private String openApp(JSONObject args) {
+
+        String requestedName =
+                args.optString(
+                        "app_name",
+                        ""
+                ).trim();
+
+        if (requestedName.isEmpty()) {
+            return "कोणता app उघडायचा ते समजलं नाही.";
+        }
+
+        PackageManager pm =
+                context.getPackageManager();
+
+
+        // --------------------------------------------------------
+        // Known apps
+        // --------------------------------------------------------
+
+        String knownPackage =
+                getKnownPackage(requestedName);
+
+        if (!knownPackage.isEmpty()) {
+
+            try {
+
+                Intent knownIntent =
+                        pm.getLaunchIntentForPackage(
+                                knownPackage
+                        );
+
+                if (knownIntent != null) {
+
+                    knownIntent.addFlags(
+                            Intent.FLAG_ACTIVITY_NEW_TASK
+                    );
+
+                    context.startActivity(
+                            knownIntent
+                    );
+
+                    return requestedName +
+                            " उघडत आहे.";
+                }
+
+            } catch (Exception ignored) {
+            }
+        }
+
+
+        // --------------------------------------------------------
+        // Search installed apps
+        // --------------------------------------------------------
+
+        try {
+
+            Intent launcherIntent =
+                    new Intent(
+                            Intent.ACTION_MAIN,
+                            null
+                    );
+
+            launcherIntent.addCategory(
+                    Intent.CATEGORY_LAUNCHER
+            );
+
+            List<android.content.pm.ResolveInfo> apps =
+                    pm.queryIntentActivities(
+                            launcherIntent,
+                            PackageManager.MATCH_ALL
+                    );
+
+            String target =
+                    normalizeAppName(
+                            requestedName
+                    );
+
+            android.content.pm.ResolveInfo bestMatch =
+                    null;
+
+            int bestScore = 0;
+
+
+            for (
+                    android.content.pm.ResolveInfo info
+                    : apps
+            ) {
+
+                if (
+                        info == null ||
+                        info.activityInfo == null
+                ) {
+                    continue;
+                }
+
+
+                String label =
+                        info.loadLabel(pm)
+                                .toString();
+
+
+                String normalizedLabel =
+                        normalizeAppName(label);
+
+
+                String packageName =
+                        info.activityInfo.packageName;
+
+
+                String normalizedPackage =
+                        normalizeAppName(packageName);
+
+
+                int score =
+                        calculateAppMatchScore(
+                                target,
+                                normalizedLabel,
+                                normalizedPackage
+                        );
+
+
+                if (score > bestScore) {
+
+                    bestScore = score;
+                    bestMatch = info;
+                }
+            }
+
+
+            if (
+                    bestMatch != null &&
+                    bestScore >= 50
+            ) {
+
+                Intent launchIntent =
+                        new Intent(
+                                Intent.ACTION_MAIN
+                        );
+
+                launchIntent.addCategory(
+                        Intent.CATEGORY_LAUNCHER
+                );
+
+                launchIntent.setClassName(
+                        bestMatch.activityInfo.packageName,
+                        bestMatch.activityInfo.name
+                );
+
+                launchIntent.addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK
+                );
+
+                context.startActivity(
+                        launchIntent
+                );
+
+                String label =
+                        bestMatch
+                                .loadLabel(pm)
+                                .toString();
+
+                return label +
+                        " उघडत आहे.";
+            }
+
+        } catch (Exception ignored) {
+        }
+
+
+        return requestedName +
+                " अॅप सापडलं नाही.";
+    }
+
+
+    // ============================================================
+    // KNOWN APP PACKAGES
+    // ============================================================
+
+    private String getKnownPackage(
+            String appName
+    ) {
+
+        String value =
+                normalizeAppName(appName);
+
+
+        if (containsAny(
+                value,
+                "youtube",
+                "यूट्यूब",
+                "youtube com"
+        )) {
+
+            return "com.google.android.youtube";
+        }
+
+
+        if (containsAny(
+                value,
+                "whatsapp",
+                "व्हाट्सअप",
+                "व्हॉट्सअप",
+                "व्हॉट्सअॅप",
+                "whats app"
+        )) {
+
+            return "com.whatsapp";
+        }
+
+
+        if (containsAny(
+                value,
+                "instagram",
+                "इंस्टाग्राम"
+        )) {
+
+            return "com.instagram.android";
+        }
+
+
+        if (containsAny(
+                value,
+                "chrome",
+                "क्रोम",
+                "google chrome"
+        )) {
+
+            return "com.android.chrome";
+        }
+
+
+        if (containsAny(
+                value,
+                "calculator",
+                "calc",
+                "कॅल्क्युलेटर",
+                "गणक"
+        )) {
+
+            String[] packages = {
+
+                    "com.google.android.calculator",
+
+                    "com.motorola.calculator2",
+
+                    "com.android.calculator2"
+            };
+
+
+            PackageManager pm =
+                    context.getPackageManager();
+
+
+            for (String pkg : packages) {
+
+                try {
+
+                    if (
+                            pm.getLaunchIntentForPackage(
+                                    pkg
+                            ) != null
+                    ) {
+
+                        return pkg;
+                    }
+
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+
+        return "";
+    }
+
+
+    // ============================================================
+    // APP MATCH SCORE
+    // ============================================================
+
+    private int calculateAppMatchScore(
+            String target,
+            String label,
+            String packageName
+    ) {
+
+        if (target.isEmpty()) {
+            return 0;
+        }
+
+
+        if (label.equals(target)) {
+            return 100;
+        }
+
+
+        if (label.startsWith(target)) {
+            return 90;
+        }
+
+
+        if (label.contains(target)) {
+            return 80;
+        }
+
+
+        if (
+                target.contains(label) &&
+                label.length() >= 3
+        ) {
+
+            return 75;
+        }
+
+
+        if (packageName.contains(target)) {
+            return 60;
+        }
+
+
+        String[] targetWords =
+                target.split(" ");
+
+
+        int matchedWords = 0;
+
+
+        for (String word : targetWords) {
+
+            if (word.length() < 2) {
+                continue;
+            }
+
+
+            if (
+                    label.contains(word) ||
+                    packageName.contains(word)
+            ) {
+
+                matchedWords++;
+            }
+        }
+
+
+        if (matchedWords > 0) {
+
+            return 50 +
+                    Math.min(
+                            matchedWords * 5,
+                            20
+                    );
+        }
+
+
+        return 0;
+    }
+
+
+    // ============================================================
+    // ALARM
+    // ============================================================
+
+    private String setAlarm(
+            JSONObject args
+    ) {
+
+        try {
+
+            int hour =
+                    args.getInt("hour");
+
+
+            int minute =
+                    args.getInt("minute");
+
+
+            String label =
+                    args.optString(
+                            "label",
+                            "Bunny Alarm"
+                    );
+
+
+            // ----------------------------------------------------
+            // Validate time
+            // ----------------------------------------------------
+
+            if (hour < 0 || hour > 23) {
+
+                return "Alarm ची hour चुकीची आहे.";
+            }
+
+
+            if (minute < 0 || minute > 59) {
+
+                return "Alarm चे minutes चुकीचे आहेत.";
+            }
+
+
+            // ----------------------------------------------------
+            // Create alarm intent
+            // ----------------------------------------------------
+
+            Intent alarmIntent =
+                    new Intent(
+                            AlarmClock.ACTION_SET_ALARM
+                    );
+
+
+            alarmIntent.putExtra(
+                    AlarmClock.EXTRA_HOUR,
+                    hour
+            );
+
+
+            alarmIntent.putExtra(
+                    AlarmClock.EXTRA_MINUTES,
+                    minute
+            );
+
+
+            alarmIntent.putExtra(
+                    AlarmClock.EXTRA_MESSAGE,
+                    label
+            );
+
+
+            /*
+             * IMPORTANT:
+             *
+             * Clock app ला UI न दाखवता
+             * alarm directly set करण्याची request.
+             */
+
+            alarmIntent.putExtra(
+                    AlarmClock.EXTRA_SKIP_UI,
+                    true
+            );
+
+
+            alarmIntent.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK
+            );
+
+
+            PackageManager pm =
+                    context.getPackageManager();
+
+
+            if (
+                    alarmIntent.resolveActivity(pm)
+                    == null
+            ) {
+
+                return "या फोनवर alarm app उपलब्ध नाही.";
+            }
+
+
+            // ----------------------------------------------------
+            // Start Clock alarm action
+            // ----------------------------------------------------
+
+            context.startActivity(
+                    alarmIntent
+            );
+
+
+            return "हो भाऊ ❤️ " +
+                    formatTime(hour, minute) +
+                    " चा alarm set करण्याची request दिली.";
+
+
+        } catch (Exception e) {
+
+            return "Alarm set करता आला नाही.";
+        }
+    }
+
+
+    // ============================================================
+    // FORMAT TIME
+    // ============================================================
+
+    private String formatTime(
+            int hour,
+            int minute
+    ) {
+
+        String suffix =
+                hour >= 12
+                        ? "PM"
+                        : "AM";
+
+
+        int displayHour =
+                hour % 12;
+
+
+        if (displayHour == 0) {
+            displayHour = 12;
+        }
+
+
+        String displayMinute =
+                minute < 10
+                        ? "0" + minute
+                        : String.valueOf(minute);
+
+
+        return displayHour +
+                ":" +
+                displayMinute +
+                " " +
+                suffix;
+    }
+
+
+    // ============================================================
+    // CALL CONTACT
+    // ============================================================
+
+    private String callContact(
+            JSONObject args
+    ) {
+
+        String name =
+                args.optString(
+                        "name",
+                        ""
+                ).trim();
+
+
+        if (name.isEmpty()) {
+
+            return "कोणाला call करायचा ते समजलं नाही.";
+        }
+
+
+        if (
+                ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.READ_CONTACTS
+                )
+                        != PackageManager.PERMISSION_GRANTED
+        ) {
+
+            return "Contacts permission आवश्यक आहे.";
+        }
+
+
+        if (
+                ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CALL_PHONE
+                )
+                        != PackageManager.PERMISSION_GRANTED
+        ) {
+
+            return "Call permission आवश्यक आहे.";
+        }
+
+
+        String number =
+                findContactNumber(name);
+
+
+        if (
+                number == null ||
+                number.trim().isEmpty()
+        ) {
+
+            return name +
+                    " नावाचा contact सापडला नाही.";
+        }
+
+
+        try {
+
+            Intent callIntent =
+                    new Intent(
+                            Intent.ACTION_CALL
+                    );
+
+
+            callIntent.setData(
+                    Uri.parse(
+                            "tel:" +
+                            Uri.encode(number)
+                    )
+            );
+
+
+            callIntent.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK
+            );
+
+
+            context.startActivity(
+                    callIntent
+            );
+
+
+            return name +
+                    " ला call सुरू केला.";
+
+        } catch (Exception e) {
+
+            try {
+
+                Intent dialIntent =
+                        new Intent(
+                                Intent.ACTION_DIAL
+                        );
+
+
+                dialIntent.setData(
+                        Uri.parse(
+                                "tel:" +
+                                Uri.encode(number)
+                        )
+                );
+
+
+                dialIntent.addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK
+                );
+
+
+                context.startActivity(
+                        dialIntent
+                );
+
+
+                return name +
+                        " चा नंबर dialer मध्ये उघडला.";
+
+            } catch (Exception ignored) {
+
+                return "Call सुरू करता आला नाही.";
+            }
+        }
+    }
+
+
+    // ============================================================
+    // FIND CONTACT
+    // ============================================================
+
+    private String findContactNumber(
+            String contactName
+    ) {
+
+        Cursor cursor = null;
+
+
+        try {
+
+            String target =
+                    normalizeContactName(
+                            contactName
+                    );
+
+
+            cursor =
+                    context
+                            .getContentResolver()
+                            .query(
+                                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+
+                                    new String[]{
+                                            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                                            ContactsContract.CommonDataKinds.Phone.NUMBER
+                                    },
+
+                                    null,
+                                    null,
+                                    null
+                            );
+
+
+            if (cursor == null) {
+                return null;
+            }
+
+
+            String bestNumber = null;
+
+            int bestScore = 0;
+
+
+            while (
+                    cursor.moveToNext()
+            ) {
+
+                String displayName =
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(
+                                        ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
+                                )
+                        );
+
+
+                String number =
+                        cursor.getString(
+                                cursor.getColumnIndexOrThrow(
+                                        ContactsContract.CommonDataKinds.Phone.NUMBER
+                                )
+                        );
+
+
+                String normalizedName =
+                        normalizeContactName(
+                                displayName
+                        );
+
+
+                int score =
+                        calculateContactScore(
+                                target,
+                                normalizedName
+                        );
+
+
+                if (score > bestScore) {
+
+                    bestScore = score;
+                    bestNumber = number;
+                }
+
+
+                if (score >= 100) {
+
+                    return number;
+                }
+            }
+
+
+            if (bestScore >= 50) {
+
+                return bestNumber;
+            }
+
+
+        } catch (Exception ignored) {
+
+        } finally {
+
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+
+
+        return null;
+    }
+
+
+    // ============================================================
+    // CONTACT MATCH SCORE
+    // ============================================================
+
+    private int calculateContactScore(
+            String target,
+            String name
+    ) {
+
+        if (
+                target.isEmpty() ||
+                name.isEmpty()
+        ) {
+
+            return 0;
+        }
+
+
+        if (name.equals(target)) {
+            return 100;
+        }
+
+
+        if (name.contains(target)) {
+            return 90;
+        }
+
+
+        if (
+                target.contains(name) &&
+                name.length() >= 3
+        ) {
+
+            return 80;
+        }
+
+
+        String[] words =
+                target.split(" ");
+
+
+        int matched = 0;
+
+
+        for (String word : words) {
+
+            if (word.length() < 2) {
+                continue;
+            }
+
+
+            if (name.contains(word)) {
+
+                matched++;
+            }
+        }
+
+
+        if (matched > 0) {
+
+            return 50 +
+                    Math.min(
+                            matched * 10,
+                            30
+                    );
+        }
+
+
+        return 0;
+    }
+
+
+    // ============================================================
+    // CONTACT NORMALIZATION
+    // ============================================================
+
+    private String normalizeContactName(
+            String text
+    ) {
+
+        if (text == null) {
+            return "";
+        }
+
+
+        String value =
+                text
+                        .toLowerCase(
+                                Locale.ROOT
+                        )
+                        .trim();
+
+
+        try {
+
+            Transliterator transliterator =
+                    Transliterator.getInstance(
+                            "Devanagari-Latin; Latin-ASCII"
+                    );
+
+
+            value =
+                    transliterator.transliterate(
+                            value
+                    );
+
+        } catch (Exception ignored) {
+        }
+
+
+        return value
+                .replaceAll(
+                        "[^a-z0-9]+",
+                        " "
+                )
+                .replaceAll(
+                        "\\s+",
+                        " "
+                )
+                .trim();
+    }
+
+
+    // ============================================================
+    // APP NAME NORMALIZATION
+    // ============================================================
+
+    private String normalizeAppName(
+            String text
+    ) {
+
+        if (text == null) {
+            return "";
+        }
+
+
+        String value =
+                text
+                        .toLowerCase(
+                                Locale.ROOT
+                        )
+                        .trim();
+
+
+        try {
+
+            Transliterator transliterator =
+                    Transliterator.getInstance(
+                            "Devanagari-Latin; Latin-ASCII"
+                    );
+
+
+            value =
+                    transliterator.transliterate(
+                            value
+                    );
+
+        } catch (Exception ignored) {
+        }
+
+
+        return value
+                .replaceAll(
+                        "[^a-z0-9]+",
+                        " "
+                )
+                .replaceAll(
+                        "\\s+",
+                        " "
+                )
+                .trim();
+    }
+
+
+    // ============================================================
+    // DEVICE VOLUME
+    // ============================================================
+
+    private String setVolume(JSONObject args) {
+        AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        if (audio == null) return "Volume control उपलब्ध नाही.";
+
+        String streamName = args.optString("stream", "music").toLowerCase(Locale.ROOT);
+        int stream;
+        switch (streamName) {
+            case "ring": case "ringtone": stream = AudioManager.STREAM_RING; break;
+            case "alarm": stream = AudioManager.STREAM_ALARM; break;
+            case "notification": stream = AudioManager.STREAM_NOTIFICATION; break;
+            case "voice": case "call": stream = AudioManager.STREAM_VOICE_CALL; break;
+            default: stream = AudioManager.STREAM_MUSIC; break;
+        }
+
+        int max = audio.getStreamMaxVolume(stream);
+        int percent = args.optInt("level", -1);
+        if (percent < 0) return "Volume किती टक्के ठेवायचा ते सांगा (0 ते 100).";
+        percent = Math.max(0, Math.min(100, percent));
+        int target = Math.round(max * (percent / 100f));
+        audio.setStreamVolume(stream, target, 0);
+        return "Volume " + percent + "% केला.";
+    }
+
+    // ============================================================
+    // BATTERY STATUS
+    // ============================================================
+
+    private String getBatteryStatus() {
+        try {
+            Intent battery = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (battery == null) return "Battery माहिती मिळाली नाही.";
+            int level = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = battery.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+            int status = battery.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+            if (level < 0 || scale <= 0) return "Battery माहिती मिळाली नाही.";
+            int percent = Math.round(level * 100f / scale);
+            String state = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+                    ? "चार्ज होत आहे" : "चार्ज होत नाही";
+            return "Battery " + percent + "% आहे; " + state + ".";
+        } catch (Exception e) {
+            return "Battery माहिती मिळवता आली नाही.";
+        }
+    }
+
+
+    // ============================================================
+    // STRING MATCH HELPER
+    // ============================================================
+
+    private boolean containsAny(
+            String value,
+            String... words
+    ) {
+
+        if (value == null) {
+            return false;
+        }
+
+
+        for (String word : words) {
+
+            if (word == null) {
+                continue;
+            }
+
+
+            String normalizedWord =
+                    normalizeAppName(word);
+
+
+            if (
+                    value.equals(normalizedWord) ||
+                    value.contains(normalizedWord)
+            ) {
+
+                return true;
+            }
+        }
+
+
+        return false;
+    }
+
+
+    // ============================================================
+    // SAFE ERROR
+    // ============================================================
+
+    private String safeMessage(
+            Exception e
+    ) {
+
+        if (
+                e == null ||
+                e.getMessage() == null ||
+                e.getMessage().trim().isEmpty()
+        ) {
+
+            return "unknown error";
+        }
+
+
+        return e.getMessage();
+    }
+}

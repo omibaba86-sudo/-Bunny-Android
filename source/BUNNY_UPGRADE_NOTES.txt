@@ -1,0 +1,27 @@
+BUNNY PROJECT - SAFE INCREMENTAL UPDATE
+
+Updated file:
+app/src/main/java/com/example/myapplication/ToolEngine.java
+
+New device actions added:
+1) set_volume
+   Arguments: {"stream":"music","level":50}
+   stream supports music (default), ring/ringtone, alarm, notification, voice/call.
+   level is 0-100.
+2) get_battery
+   No arguments. Returns battery percentage and charging state.
+
+Existing actions and backend URL were preserved.
+
+IMPORTANT BACKEND STEP:
+The Google Apps Script / OpenAI tool definitions must also expose these exact tool names:
+- set_volume with integer level (0..100) and optional stream string
+- get_battery with no required arguments
+Otherwise the app can execute these actions, but the AI backend will never request them.
+
+BUILD NOTE:
+This ZIP does not solve the previously observed AAPT2 host-binary problem. The AAPT2 binary downloaded by Gradle was a Linux x86-64 executable and cannot run on the phone's ARM Android environment. Do not mistake source changes for a successful APK build.
+
+REMOTE BUILD WORKFLOW:
+A GitHub Actions workflow was added at .github/workflows/android-build.yml.
+After uploading this project to a GitHub repository, open Actions -> Bunny Android APK -> Run workflow (or push to main/master). The generated app-debug.apk will be available as the Bunny-debug-apk artifact. This builds on Linux x86-64 and avoids running the x86 AAPT2 executable on the ARM phone.
