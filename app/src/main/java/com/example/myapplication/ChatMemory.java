@@ -8,13 +8,13 @@ import org.json.JSONObject;
 
 /**
  * Small on-device conversation memory for Bunny.
- * Keeps only the latest six user/assistant exchanges.
+ * Keeps the latest 24 user/assistant exchanges so short follow-ups retain their intent.
  */
 public final class ChatMemory {
     private static final String PREFS = "bunny_chat_memory";
     private static final String KEY_HISTORY = "history";
-    private static final int MAX_MESSAGES = 12;
-    private static final int MAX_CONTEXT_CHARS = 4200;
+    private static final int MAX_MESSAGES = 48;
+    private static final int MAX_CONTEXT_CHARS = 14000;
 
     private ChatMemory() { }
 
@@ -42,7 +42,7 @@ public final class ChatMemory {
             }
             return "\n\nमागील संभाषणाचा संदर्भ (याच संभाषणाचा भाग म्हणून वापर):\n"
                     + value
-                    + "संदर्भातील आधीची माहिती उपयोगी असेल तेव्हाच वापर; नवीन प्रश्नाला प्राधान्य दे.\n";
+                    + "संदर्भातील आधीची माहिती उपयोगी असेल तेव्हा वापर. शेवटच्या turns मधील unfinished/pending request आणि Bunny ने विचारलेला clarification लक्षात ठेव. नवीन user message हा त्याच request चा short answer (उदा. “Aai”, “Tanu”, “हो”, “नाही”, “तिला”) असू शकतो; तो स्वतंत्र प्रश्न समजू नको. आधी कोणाला call/message करायचे विचारले असेल आणि user “Aai” म्हणाला, तर त्या pending action साठी contact Aai ठरवून पुढे जा; आधीची माहिती पुन्हा विचारू नको. Context स्पष्ट नसेल तर फक्त एक छोटा clarification विचार.\n\n";
         } catch (Exception ignored) {
             return "";
         }
