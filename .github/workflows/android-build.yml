@@ -3,7 +3,7 @@ name: Bunny Android Build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/bunny-crypto-trading]
 
 permissions:
   contents: write

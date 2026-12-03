@@ -73,6 +73,7 @@ public class MainActivity extends AppCompatActivity {
     private Button codingModeButton;
     private Button editingModeButton;
     private Button creatorModeButton;
+    private Button cryptoDashboardButton;
     private TextView modeStatusText;
     private String selectedExpertMode = "AUTO";
     private String pendingUserMessage = "";
@@ -150,6 +151,8 @@ public class MainActivity extends AppCompatActivity {
         codingModeButton = findViewById(R.id.codingModeButton);
         editingModeButton = findViewById(R.id.editingModeButton);
         creatorModeButton = findViewById(R.id.creatorModeButton);
+        cryptoDashboardButton = findViewById(R.id.cryptoDashboardButton);
+        cryptoDashboardButton.setOnClickListener(v -> startActivity(new Intent(this, CryptoActivity.class)));
         modeStatusText = findViewById(R.id.modeStatusText);
 
         autoModeButton.setOnClickListener(v -> selectExpertMode("AUTO"));
