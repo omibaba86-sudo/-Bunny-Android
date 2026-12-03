@@ -76,6 +76,10 @@ public class ToolEngine {
                 case "get_battery":
                     return getBatteryStatus();
 
+                case "get_device_status":
+                case "system_diagnostics":
+                    return getDeviceStatus();
+
                 case "web_search":
                 case "search_web":
                     return searchWeb(args);
@@ -1161,6 +1165,27 @@ public class ToolEngine {
     // ============================================================
     // BATTERY STATUS
     // ============================================================
+
+    // On-demand local diagnostics. No identifiers or diagnostics are transmitted.
+    private String getDeviceStatus() {
+        try {
+            boolean mic = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED;
+            boolean contacts = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
+                    == PackageManager.PERMISSION_GRANTED;
+            String battery = getBatteryStatus();
+            return "Bunny local diagnostics\\n"
+                    + "Android: " + android.os.Build.VERSION.RELEASE
+                    + " (API " + android.os.Build.VERSION.SDK_INT + ")\\n"
+                    + "Device: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + "\\n"
+                    + "Microphone permission: " + (mic ? "granted" : "not granted") + "\\n"
+                    + "Contacts permission: " + (contacts ? "granted" : "not granted") + "\\n"
+                    + battery + "\\n"
+                    + "Diagnostic is local-only; no device ID or data was uploaded.";
+        } catch (Exception e) {
+            return "Local diagnostics failed: " + safeMessage(e);
+        }
+    }
 
     private String getBatteryStatus() {
         try {
