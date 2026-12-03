@@ -490,8 +490,36 @@ public class MainActivity extends AppCompatActivity {
         if (tryHandleDirectWhatsAppRequest(message)) {
             return;
         }
+        if (tryHandleLocalCommand(message)) {
+            return;
+        }
 
         askAIAndShow(message);
+    }
+
+    // Handle simple diagnostics locally so these commands work even when the AI/backend is unavailable.
+    private boolean tryHandleLocalCommand(String text) {
+        if (text == null || toolEngine == null) return false;
+        String q = text.toLowerCase(Locale.ROOT).trim();
+        String tool = null;
+        if (q.matches(".*(battery|बॅटरी|बैटरी).*(status|किती|स्थिती|check|तपास).*")
+                || q.matches("(battery|बॅटरी|बैटरी)( status| किती| check)?")) {
+            tool = "get_battery";
+        } else if (q.matches(".*(device|फोन|मोबाइल|mobile).*(status|diagnostic|diagnostics|माहिती|स्थिती).*")
+                || q.matches("(device status|फोनची माहिती|मोबाइलची माहिती)")) {
+            tool = "get_device_status";
+        } else if (q.matches(".*(storage|space|जागा|स्टोरेज).*(status|available|माहिती|किती|check).*")
+                || q.matches("(storage status|फोनमध्ये किती जागा आहे)")) {
+            tool = "get_storage_status";
+        } else if (q.matches(".*(network|internet|नेटवर्क|इंटरनेट).*(status|connected|जोडले|माहिती|check).*")
+                || q.matches("(network status|internet status|नेटवर्क स्थिती)")) {
+            tool = "get_network_status";
+        }
+        if (tool == null) return false;
+        String result = toolEngine.execute(tool, new JSONObject());
+        responseText.setText(result);
+        speak(result);
+        return true;
     }
 
     // Deterministic local path for explicit quoted WhatsApp requests:
