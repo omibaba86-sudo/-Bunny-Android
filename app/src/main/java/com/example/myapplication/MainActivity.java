@@ -1868,6 +1868,23 @@ public class MainActivity extends AppCompatActivity {
 
         try {
 
+            // Select a voice language for each answer instead of forcing Marathi
+            // for English-only replies. Devanagari remains Marathi by default;
+            // common Hindi markers switch to Hindi when clearly detected.
+            Locale voiceLocale = Locale.forLanguageTag("en-IN");
+            if (text.matches("(?s).*[ऀ-ॿ].*")) {
+                String lower = text.toLowerCase(Locale.ROOT);
+                boolean likelyHindi = lower.contains("हूँ") || lower.contains("है") ||
+                        lower.contains("क्यों") || lower.contains("करूँगा") ||
+                        lower.contains("बताओ") || lower.contains("आपका");
+                voiceLocale = Locale.forLanguageTag(likelyHindi ? "hi-IN" : "mr-IN");
+            }
+            int languageResult = textToSpeech.setLanguage(voiceLocale);
+            if (languageResult == TextToSpeech.LANG_MISSING_DATA ||
+                    languageResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+                textToSpeech.setLanguage(Locale.US);
+            }
+
             textToSpeech.speak(
                     text,
                     TextToSpeech.QUEUE_FLUSH,
