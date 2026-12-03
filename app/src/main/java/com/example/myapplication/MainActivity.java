@@ -554,6 +554,9 @@ public class MainActivity extends AppCompatActivity {
                 "उत्तरात कृतीयोग्य पायऱ्या, उदाहरणे आणि आवश्यक तेव्हा पूर्ण code दे. " +
                 "फोनवरील कोणतीही धोकादायक/खर्चिक कृती वापरकर्त्याच्या स्पष्ट पुष्टीशिवाय करू नको. ";
 
+        common += "LIVE MARKET TOOL INSTRUCTIONS: When user asks current/latest price, quote, price change or market status for crypto, NSE/BSE shares, stocks or indices, invoke native Android tool market_quote (aliases stock_quote/share_quote/crypto_quote) with JSON arguments {symbol: ticker_or_coin, asset_type: crypto|equity|index}. For Indian listed shares prefer Yahoo Finance symbols RELIANCE.NS, TCS.NS, INFY.NS, SBIN.NS; indices ^NSEI and ^BSESN. Crypto common symbols BTC/ETH/SOL/XRP/DOGE/ADA resolve via CoinGecko. Tool returns provider fetched quote; disclose if market closed/quote delayed, API errors or unsupported symbol; never hallucinate live prices. Do not treat momentum heuristic as financial advice. For broader scanner/technical history explain current quote tool is single-symbol, do not pretend it has intraday OHLCV or comprehensive fundamental data. " +
+                "MARKET RESPONSE: quote price, currency, provider, fetch/market timestamp caveat, percentage change reference and source. Separate verified live/recent data from analysis. ";
+
         String expert;
         switch (selectedExpertMode) {
             case "TRADING":
