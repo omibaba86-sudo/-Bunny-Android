@@ -539,6 +539,7 @@ public class MainActivity extends AppCompatActivity {
         if (waPos < 0) waPos = lower.indexOf("व्हॉट्सअॅप");
         if (waPos < 0) waPos = lower.indexOf("व्हाट्सएप");
         String prefix = text.substring(0, waPos).trim()
+                .replace("'","").replace("\\u2018","").replace("\\u2019","").replace("\\u201c","").replace("\\u201d","").replace("\\\"","")
                 .replaceAll("(?iu)^(?:अरे\\s*)?(?:bunny\\s*)?(?:please\\s*)?(?:मला\\s*)?", "")
                 .replaceAll("[,:;]+$", "").trim();
         java.util.regex.Matcher recipientMatcher = java.util.regex.Pattern
