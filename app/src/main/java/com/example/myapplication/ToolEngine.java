@@ -118,24 +118,45 @@ public class ToolEngine {
         if (symbol.isEmpty()) return "Market quote साठी symbol द्या (उदा. BTC, RELIANCE.NS, TCS.NS, ^NSEI).";
         HttpURLConnection connection = null;
         try {
-            boolean crypto = type.contains("crypto") || (!symbol.contains(".") && !symbol.startsWith("^")
-                    && (symbol.equalsIgnoreCase("BTC") || symbol.equalsIgnoreCase("ETH")
-                    || symbol.equalsIgnoreCase("SOL") || symbol.equalsIgnoreCase("XRP")
-                    || symbol.equalsIgnoreCase("DOGE") || symbol.equalsIgnoreCase("ADA")));
+            String upper = symbol.toUpperCase(Locale.ROOT).replace(" ", "");
+            boolean knownCrypto = java.util.Arrays.asList("BTC","ETH","SOL","XRP","DOGE","ADA","BNB","TRX","TON","AVAX","LINK","DOT","LTC","BCH","SHIB").contains(upper);
+            boolean crypto = type.contains("crypto") || (!symbol.contains(".") && !symbol.startsWith("^") && knownCrypto);
             String endpoint;
             if (crypto) {
                 String id = symbol.toLowerCase(Locale.ROOT);
-                if (id.equals("btc")) id = "bitcoin";
-                else if (id.equals("eth")) id = "ethereum";
-                else if (id.equals("sol")) id = "solana";
-                else if (id.equals("xrp")) id = "ripple";
-                else if (id.equals("doge")) id = "dogecoin";
-                else if (id.equals("ada")) id = "cardano";
+                switch (upper) {
+                    case "BTC": id = "bitcoin"; break; case "ETH": id = "ethereum"; break;
+                    case "SOL": id = "solana"; break; case "XRP": id = "ripple"; break;
+                    case "DOGE": id = "dogecoin"; break; case "ADA": id = "cardano"; break;
+                    case "BNB": id = "binancecoin"; break; case "TRX": id = "tron"; break;
+                    case "TON": id = "the-open-network"; break; case "AVAX": id = "avalanche-2"; break;
+                    case "LINK": id = "chainlink"; break; case "DOT": id = "polkadot"; break;
+                    case "LTC": id = "litecoin"; break; case "BCH": id = "bitcoin-cash"; break;
+                    case "SHIB": id = "shiba-inu"; break;
+                }
                 endpoint = "https://api.coingecko.com/api/v3/simple/price?ids=" + Uri.encode(id)
                         + "&vs_currencies=inr,usd&include_24hr_change=true";
             } else {
-                String ticker = symbol.toUpperCase(Locale.ROOT);
-                if (!ticker.startsWith("^") && !ticker.contains(".") && !ticker.matches("\\d+")) ticker += ".NS";
+                String ticker = upper;
+                if (ticker.equals("NIFTY") || ticker.equals("NIFTY50")) ticker = "^NSEI";
+                else if (ticker.equals("SENSEX")) ticker = "^BSESN";
+                else if (ticker.equals("BANKNIFTY") || ticker.equals("NIFTYBANK")) ticker = "^NSEBANK";
+                else if (ticker.equals("FINNIFTY")) ticker = "^NSEFIN";
+                else if (ticker.equals("RELIANCE")) ticker = "RELIANCE.NS";
+                else if (ticker.equals("TCS")) ticker = "TCS.NS";
+                else if (ticker.equals("INFY") || ticker.equals("INFOSYS")) ticker = "INFY.NS";
+                else if (ticker.equals("HDFCBANK")) ticker = "HDFCBANK.NS";
+                else if (ticker.equals("ICICIBANK")) ticker = "ICICIBANK.NS";
+                else if (ticker.equals("SBIN") || ticker.equals("SBI")) ticker = "SBIN.NS";
+                else if (ticker.equals("ITC")) ticker = "ITC.NS";
+                else if (ticker.equals("LT") || ticker.equals("LARSEN")) ticker = "LT.NS";
+                else if (ticker.equals("WIPRO")) ticker = "WIPRO.NS";
+                else if (ticker.equals("BHARTIARTL") || ticker.equals("AIRTEL")) ticker = "BHARTIARTL.NS";
+                else if (ticker.equals("TATAMOTORS")) ticker = "TATAMOTORS.NS";
+                else if (ticker.equals("MARUTI")) ticker = "MARUTI.NS";
+                else if (ticker.equals("ADANIENT")) ticker = "ADANIENT.NS";
+                else if (ticker.equals("ADANIPORTS")) ticker = "ADANIPORTS.NS";
+                else if (!ticker.startsWith("^") && !ticker.contains(".") && !ticker.matches("\\d+")) ticker += ".NS";
                 endpoint = "https://query1.finance.yahoo.com/v8/finance/chart/" + Uri.encode(ticker)
                         + "?range=5d&interval=1d";
             }
