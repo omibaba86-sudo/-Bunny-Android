@@ -5,6 +5,7 @@ import android.content.Context;
 import android.media.AudioManager;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
+import android.os.StatFs;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -79,6 +80,10 @@ public class ToolEngine {
                 case "get_device_status":
                 case "system_diagnostics":
                     return getDeviceStatus();
+
+                case "get_storage_status":
+                case "storage_diagnostics":
+                    return getStorageStatus();
 
                 case "web_search":
                 case "search_web":
@@ -1181,9 +1186,24 @@ public class ToolEngine {
                     + "Microphone permission: " + (mic ? "granted" : "not granted") + "\\n"
                     + "Contacts permission: " + (contacts ? "granted" : "not granted") + "\\n"
                     + battery + "\\n"
+                    + getStorageStatus() + "\\n"
                     + "Diagnostic is local-only; no device ID or data was uploaded.";
         } catch (Exception e) {
             return "Local diagnostics failed: " + safeMessage(e);
+        }
+    }
+
+    private String getStorageStatus() {
+        try {
+            // App-private filesystem statistics; does not enumerate user files.
+            StatFs stats = new StatFs(context.getFilesDir().getAbsolutePath());
+            long available = stats.getAvailableBytes();
+            long total = stats.getTotalBytes();
+            return "App data storage: " + String.format(Locale.US, "%.1f GB available / %.1f GB total",
+                    available / (1024d * 1024d * 1024d), total / (1024d * 1024d * 1024d))
+                    + " (filesystem shared; app-private path only, no files scanned).";
+        } catch (Exception e) {
+            return "Storage status unavailable: " + safeMessage(e);
         }
     }
 
