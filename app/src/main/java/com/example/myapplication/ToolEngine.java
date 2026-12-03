@@ -9,6 +9,7 @@ import android.net.NetworkCapabilities;
 import android.provider.CalendarContract;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
+import android.os.Build;
 import android.os.StatFs;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -270,7 +271,7 @@ public class ToolEngine {
         try { Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,body); Intent chooser=Intent.createChooser(send,"Share with"); chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); context.startActivity(chooser); return "Android share chooser opened; confirm in selected app."; } catch(Exception e){return "Share failed: "+safeMessage(e);}
     }
     private String getNetworkStatus() {
-        try { ConnectivityManager cm=(ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE); Network n=cm==null?null:cm.getActiveNetwork(); if(n==null)return "No active network."; NetworkCapabilities c=cm.getNetworkCapabilities(n); if(c==null)return "Network connected; capabilities unavailable."; String type=c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?"Wi-Fi":c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)?"Mobile data":c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)?"Ethernet":"Other"; return "Active network: "+type+", internet="+c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)+", validated="+c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)+". No SSID/IP collected."; } catch(Exception e){return "Network diagnostics failed: "+safeMessage(e);}
+        try { ConnectivityManager cm=(ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE); if(cm==null)return "Network service unavailable."; if(Build.VERSION.SDK_INT<23){ android.net.NetworkInfo ni=cm.getActiveNetworkInfo(); return ni!=null&&ni.isConnected()?"Connected network type="+ni.getType()+".":"No active network."; } Network n=cm.getActiveNetwork(); if(n==null)return "No active network."; NetworkCapabilities c=cm.getNetworkCapabilities(n); if(c==null)return "Network connected; capabilities unavailable."; String type=c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?"Wi-Fi":c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)?"Mobile data":c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)?"Ethernet":"Other"; return "Active network: "+type+", internet="+c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)+", validated="+c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)+". No SSID/IP collected."; } catch(Exception e){return "Network diagnostics failed: "+safeMessage(e);}
     }
 
     // ============================================================
