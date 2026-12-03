@@ -241,10 +241,7 @@ public class MainActivity extends AppCompatActivity {
 
                                 int result =
                                         textToSpeech.setLanguage(
-                                                new Locale(
-                                                        "mr",
-                                                        "IN"
-                                                )
+                                                Locale.forLanguageTag("mr-IN")
                                         );
 
 
