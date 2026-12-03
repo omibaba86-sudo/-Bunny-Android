@@ -487,7 +487,58 @@ public class MainActivity extends AppCompatActivity {
          * AI BRAIN
          */
 
+        if (tryHandleDirectWhatsAppRequest(message)) {
+            return;
+        }
+
         askAIAndShow(message);
+    }
+
+    // Deterministic local path for explicit quoted WhatsApp requests:
+    // "Tanu la WhatsApp var 'udya kay karat ahes?' message pathav".
+    // This bypasses model confirmation loops and opens a prefilled draft;
+    // Android/WhatsApp still requires the user to tap Send.
+    private boolean tryHandleDirectWhatsAppRequest(String text) {
+        if (text == null) return false;
+        String lower = text.toLowerCase(Locale.ROOT);
+        if (!(lower.contains("whatsapp") || lower.contains("व्हॉट्सअॅप"))
+                || !(lower.contains("message") || lower.contains("मेसेज")
+                || lower.contains("पाठव") || lower.contains("send"))) return false;
+
+        java.util.regex.Matcher quoted = java.util.regex.Pattern
+                .compile("[‘’'“”\\\u0022]([^‘’'“”\\\u0022]{2,500})[‘’'“”\\\u0022]")
+                .matcher(text);
+        if (!quoted.find()) return false;
+        String body = quoted.group(1).trim();
+
+        java.util.regex.Matcher recipientMatch = java.util.regex.Pattern
+                .compile("(?iu)^\\\\s*([\\\\p{L}][\\\\p{L}\\\\p{M} .'-]{0,35}?)\\\\s+(?:ला|ला|ko)\\\\s+(?:whatsapp|व्हॉट्सअॅप)")
+                .matcher(text);
+        if (!recipientMatch.find()) return false;
+        String recipient = recipientMatch.group(1).trim();
+        recipient = recipient.replaceAll("(?iu)\\\\b(?:please|मला|भाऊ)\\\\b", "").trim();
+        if (recipient.isEmpty()) return false;
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.READ_CONTACTS}, REQUEST_CONTACTS);
+            responseText.setText("WhatsApp draft साठी Contacts permission द्या; मग तोच command पुन्हा बोला.");
+            speak("Contacts permission द्या");
+            return true;
+        }
+
+        try {
+            JSONObject args = new JSONObject();
+            args.put("recipient", recipient);
+            args.put("message", body);
+            String result = toolEngine.execute("whatsapp_message", args);
+            responseText.setText(result);
+            speak(result);
+        } catch (Exception e) {
+            responseText.setText("WhatsApp draft उघडता आला नाही.");
+        }
+        return true;
     }
 
 
