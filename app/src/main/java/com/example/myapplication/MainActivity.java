@@ -541,7 +541,8 @@ public class MainActivity extends AppCompatActivity {
         while (quoted.find()) {
             String candidate = quoted.group(1).trim();
             // A quoted recipient (e.g. 'Tanu') is not the message body.
-            int whatsappPos = text.toLowerCase(Locale.ROOT).indexOf("whatsapp");\n            if (candidate.length() >= 2 && (whatsappPos < 0 || quoted.start() > whatsappPos)) lastQuoted = candidate;
+            int whatsappPos = text.toLowerCase(Locale.ROOT).indexOf("whatsapp");
+            if (candidate.length() >= 2 && (whatsappPos < 0 || quoted.start() > whatsappPos)) lastQuoted = candidate;
         }
         if (lastQuoted != null) {
             body = lastQuoted;
