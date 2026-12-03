@@ -3,6 +3,10 @@ package com.example.myapplication;
 import android.Manifest;
 import android.content.Context;
 import android.media.AudioManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.provider.CalendarContract;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
 import android.os.StatFs;
@@ -60,7 +64,8 @@ public class ToolEngine {
                     return marketQuote(args);
 
                 case "open_settings":
-                    return openSettings();
+                case "open_system_settings":
+                    return openSettings(args);
 
                 case "open_app":
                     return openApp(args);
@@ -84,6 +89,14 @@ public class ToolEngine {
                 case "get_storage_status":
                 case "storage_diagnostics":
                     return getStorageStatus();
+                case "get_network_status":
+                case "network_diagnostics": return getNetworkStatus();
+                case "set_timer":
+                case "create_timer": return setTimer(args);
+                case "create_calendar_event":
+                case "add_calendar_event": return createCalendarEvent(args);
+                case "share_text":
+                case "share_content": return shareText(args);
 
                 case "web_search":
                 case "search_web":
@@ -221,12 +234,11 @@ public class ToolEngine {
     // SETTINGS
     // ============================================================
 
-    private String openSettings() {
-
+    private String openSettings(JSONObject args) {
         try {
-
-            Intent intent =
-                    new Intent(Settings.ACTION_SETTINGS);
+            String category=args.optString("category","general").toLowerCase(Locale.ROOT); String action;
+            switch(category) { case "wifi": action=Settings.ACTION_WIFI_SETTINGS; break; case "bluetooth": action=Settings.ACTION_BLUETOOTH_SETTINGS; break; case "location": action=Settings.ACTION_LOCATION_SOURCE_SETTINGS; break; case "display": action=Settings.ACTION_DISPLAY_SETTINGS; break; case "sound": action=Settings.ACTION_SOUND_SETTINGS; break; case "battery": action=Settings.ACTION_BATTERY_SAVER_SETTINGS; break; case "apps": action=Settings.ACTION_APPLICATION_SETTINGS; break; case "date_time": action=Settings.ACTION_DATE_SETTINGS; break; case "accessibility": action=Settings.ACTION_ACCESSIBILITY_SETTINGS; break; case "security": action=Settings.ACTION_SECURITY_SETTINGS; break; default: action=Settings.ACTION_SETTINGS; }
+            Intent intent = new Intent(action);
 
             intent.addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK
@@ -242,6 +254,24 @@ public class ToolEngine {
         }
     }
 
+
+    private String setTimer(JSONObject args) {
+        int seconds=args.optInt("duration_seconds",args.optInt("seconds",-1));
+        if(seconds<1||seconds>86400)return "Timer duration must be 1..86400 seconds.";
+        try { Intent i=new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH,seconds).putExtra(AlarmClock.EXTRA_MESSAGE,args.optString("label","Bunny Timer")).putExtra(AlarmClock.EXTRA_SKIP_UI,false).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); context.startActivity(i); return "Clock timer opened; review and press Start."; } catch(Exception e){return "Timer could not open: "+safeMessage(e);}
+    }
+    private String createCalendarEvent(JSONObject args) {
+        String title=args.optString("title","").trim(); long begin=args.optLong("begin_time",0), end=args.optLong("end_time",0);
+        if(title.isEmpty()||begin<=0||end<=begin)return "Calendar requires title and begin_time/end_time epoch milliseconds.";
+        try { Intent i=new Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI).putExtra(CalendarContract.Events.TITLE,title).putExtra(CalendarContract.Events.DESCRIPTION,args.optString("description","")).putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME,begin).putExtra(CalendarContract.EXTRA_EVENT_END_TIME,end).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); context.startActivity(i); return "Calendar draft opened; review and Save."; } catch(Exception e){return "Calendar failed: "+safeMessage(e);}
+    }
+    private String shareText(JSONObject args) {
+        String body=args.optString("text",args.optString("message","")).trim(); if(body.isEmpty())return "Text missing.";
+        try { Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,body); Intent chooser=Intent.createChooser(send,"Share with"); chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); context.startActivity(chooser); return "Android share chooser opened; confirm in selected app."; } catch(Exception e){return "Share failed: "+safeMessage(e);}
+    }
+    private String getNetworkStatus() {
+        try { ConnectivityManager cm=(ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE); Network n=cm==null?null:cm.getActiveNetwork(); if(n==null)return "No active network."; NetworkCapabilities c=cm.getNetworkCapabilities(n); if(c==null)return "Network connected; capabilities unavailable."; String type=c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)?"Wi-Fi":c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)?"Mobile data":c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)?"Ethernet":"Other"; return "Active network: "+type+", internet="+c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)+", validated="+c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)+". No SSID/IP collected."; } catch(Exception e){return "Network diagnostics failed: "+safeMessage(e);}
+    }
 
     // ============================================================
     // OPEN APP
