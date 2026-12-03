@@ -601,6 +601,36 @@ public class MainActivity extends AppCompatActivity {
         return common + expert + conversationContext + "\n\nवापरकर्त्याचा प्रश्न: " + userMessage;
     }
 
+    // Local deterministic quote routing avoids relying on the remote prompt alone to expose a market function.
+    private JSONObject detectMarketQuoteRequest(String message) {
+        if (message == null) return null;
+        String q = message.toLowerCase(java.util.Locale.ROOT);
+        if (!(q.matches("(?s).*(price|quote|भाव|किंमत|किती|current|latest|आजचा|आजची|rate|market value).*")
+                || q.matches("(?s).*(btc|bitcoin|eth|ethereum|nifty|sensex|reliance|tcs|infosys|sbi|hdfc).*"))) return null;
+        String[][] aliases = {
+                {"NIFTY 50","^NSEI","index"},{"NIFTY","^NSEI","index"},{"SENSEX","^BSESN","index"},
+                {"RELIANCE","RELIANCE.NS","equity"},{"TCS","TCS.NS","equity"},{"INFOSYS","INFY.NS","equity"},
+                {"HDFC BANK","HDFCBANK.NS","equity"},{"ICICI BANK","ICICIBANK.NS","equity"},{"SBI","SBIN.NS","equity"},
+                {"BTC","BTC","crypto"},{"BITCOIN","BTC","crypto"},{"ETH","ETH","crypto"},{"ETHEREUM","ETH","crypto"},
+                {"SOL","SOL","crypto"},{"SOLANA","SOL","crypto"},{"XRP","XRP","crypto"},{"RIPPLE","XRP","crypto"},
+                {"DOGE","DOGE","crypto"},{"DOGECOIN","DOGE","crypto"},{"ADA","ADA","crypto"},{"CARDANO","ADA","crypto"}
+        };
+        String padded = " " + q.replaceAll("[^a-z0-9\\^]+", " ").trim() + " ";
+        for (String[] a : aliases) {
+            String token = " " + a[0].toLowerCase(java.util.Locale.ROOT) + " ";
+            if (padded.contains(token)) {
+                try { JSONObject args = new JSONObject(); args.put("symbol",a[1]); args.put("asset_type",a[2]); return args; }
+                catch (Exception ignored) { return null; }
+            }
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\b([A-Z]{2,12}(?:\\.NS|\\.BO)|\\^[A-Z]{2,8})\\b", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(message);
+        if (m.find()) {
+            String s=m.group(1).toUpperCase(java.util.Locale.ROOT);
+            try { JSONObject args=new JSONObject(); args.put("symbol",s); args.put("asset_type",s.startsWith("^")?"index":"equity"); return args; } catch(Exception ignored) {}
+        }
+        return null;
+    }
+
     /*
      * =====================================================
      * ASK AI
@@ -623,6 +653,19 @@ public class MainActivity extends AppCompatActivity {
         if (creatorModeButton != null) creatorModeButton.setEnabled(false);
 
         pendingUserMessage = message;
+
+        JSONObject directQuote = detectMarketQuoteRequest(message);
+        if (directQuote != null) {
+            final JSONObject quoteArgs = directQuote;
+            new Thread(() -> {
+                String result;
+                try { result = toolEngine.execute("market_quote", quoteArgs); }
+                catch (Exception e) { result = "Market tool error: " + e.getMessage(); }
+                final String quoteResult = result;
+                mainHandler.post(() -> showAnswer(quoteResult));
+            }).start();
+            return;
+        }
 
         new Thread(() -> {
 
