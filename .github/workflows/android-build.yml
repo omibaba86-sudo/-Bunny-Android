@@ -81,11 +81,28 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
+      - name: Verify APK package and signature
+        env:
+          PROJECT_DIR: ${{ env.PROJECT_DIR }}
+        run: |
+          APK=$(find "$PROJECT_DIR/app/build/outputs/apk" -type f -name '*.apk' | head -n 1)
+          test -n "$APK"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          APKANALYZER=$(find "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/tools" -type f -name apkanalyzer 2>/dev/null | head -n 1)
+          test -x "$APKSIGNER"
+          PACKAGE=$("$APKANALYZER" manifest application-id "$APK")
+          VERSION=$("$APKANALYZER" manifest version-code "$APK")
+          test "$PACKAGE" = "com.example.myapplication"
+          echo "Verified package: $PACKAGE"
+          echo "Version code: $VERSION"
+          "$APKSIGNER" verify --print-certs "$APK"
+          echo "APK_PATH=$APK" >> "$GITHUB_ENV"
+
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: Bunny-${{ steps.signing.outputs.variant }}-APK
           path: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/apk/debug/*.apk
+            ${{ env.PROJECT_DIR }}/app/build/outputs/apk/release/*.apk
+            ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
