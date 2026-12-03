@@ -527,46 +527,64 @@ public class MainActivity extends AppCompatActivity {
     // This bypasses model confirmation loops and opens a prefilled draft;
     // Android/WhatsApp still requires the user to tap Send.
     private boolean tryHandleDirectWhatsAppRequest(String text) {
-        if (text == null) return false;
+        if (text == null || toolEngine == null) return false;
         String lower = text.toLowerCase(Locale.ROOT);
-        if (!(lower.contains("whatsapp") || lower.contains("व्हॉट्सअॅप"))
-                || !(lower.contains("message") || lower.contains("मेसेज")
-                || lower.contains("पाठव") || lower.contains("send"))) return false;
+        boolean mentionsWhatsApp = lower.contains("whatsapp") || lower.contains("व्हॉट्सअॅप")
+                || lower.contains("व्हाट्सएप");
+        boolean requestsSend = lower.matches("(?s).*(message|मेसेज|msg|पाठव|send|कर|करा|करून).*");
+        if (!mentionsWhatsApp || !requestsSend) return false;
 
-        String body;
+        // Find the WhatsApp clause and parse the recipient from the text before it.
+        int waPos = lower.indexOf("whatsapp");
+        if (waPos < 0) waPos = lower.indexOf("व्हॉट्सअॅप");
+        if (waPos < 0) waPos = lower.indexOf("व्हाट्सएप");
+        String prefix = text.substring(0, waPos).trim()
+                .replaceAll("(?iu)^(?:अरे\\s*)?(?:bunny\\s*)?(?:please\\s*)?(?:मला\\s*)?", "")
+                .replaceAll("[,:;]+$", "").trim();
+        java.util.regex.Matcher recipientMatcher = java.util.regex.Pattern
+                .compile("(?iu)([\\p{L}][\\p{L}\\p{M} .'-]{0,35}?)\\s+(?:ला|ल|ला\\s|la|ko)\\s*$")
+                .matcher(prefix);
+        String recipient = null;
+        if (recipientMatcher.find()) recipient = recipientMatcher.group(1).trim();
+        if (recipient == null || recipient.isEmpty()) {
+            // English/Hinglish alternative: WhatsApp to Tanu ...
+            java.util.regex.Matcher toMatcher = java.util.regex.Pattern
+                    .compile("(?iu)whatsapp\\s+(?:वर\\s*)?(?:to\\s+)?([\\p{L}][\\p{L}\\p{M} .'-]{0,35}?)(?:\\s+(?:वर|par|on)\\b|$)")
+                    .matcher(text.substring(waPos));
+            if (toMatcher.find()) recipient = toMatcher.group(1).trim();
+        }
+        if (recipient == null || recipient.isEmpty()) return false;
+        recipient = recipient.replaceAll("(?iu)^(?:please|मला|भाऊ|bunny)\\s+", "").trim();
+
+        String body = null;
+        // Prefer quoted text after the WhatsApp keyword, regardless of whether
+        // punctuation was retained by Android speech recognition.
         java.util.regex.Matcher quoted = java.util.regex.Pattern
-                .compile("['“”‘’\\\"]([^'“”‘’\\\"]{2,500})['“”‘’\\\"]")
-                .matcher(text);
-        String lastQuoted = null;
+                .compile("(?s)[\\u0022'“‘]([^\\u0022'”’]{2,500}?)[\\u0022'”’]")
+                .matcher(text.substring(waPos));
         while (quoted.find()) {
             String candidate = quoted.group(1).trim();
-            // A quoted recipient (e.g. 'Tanu') is not the message body.
-            int whatsappPos = text.toLowerCase(Locale.ROOT).indexOf("whatsapp");
-            if (candidate.length() >= 2 && (whatsappPos < 0 || quoted.start() > whatsappPos)) lastQuoted = candidate;
+            if (candidate.length() >= 2) body = candidate;
         }
-        if (lastQuoted != null) {
-            body = lastQuoted;
-        } else {
-            // Voice transcription usually omits quotation marks; support natural
-            // phrasing such as "Tanu la WhatsApp var message kar ki mi zoptoy".
-            java.util.regex.Matcher unquoted = java.util.regex.Pattern
-                    .compile("(?iu)(?:message|मेसेज)\\s+(?:कर|पाठव|send|kar|pathav)\\s*(?:की|कि|ki|that|[:,-])?\\s*(.{2,500})$")
-                    .matcher(text);
-            if (!unquoted.find()) return false;
-            body = unquoted.group(1).trim();
-        }
-        if (body.isEmpty()) return false;
 
-        // Strip quote marks for recipient parsing; keep the original text for message extraction.
-        String recipientSource = text.replace("'", "").replace("\u2018", "").replace("\u2019", "")
-                .replace("\u201c", "").replace("\u201d", "").replace("\"", "");
-        java.util.regex.Matcher recipientMatch = java.util.regex.Pattern
-                .compile("(?iu)^\\s*([\\p{L}][\\p{L}\\p{M} .'-]{0,35}?)\\s+(?:ला|la|ko)\\s+(?:whatsapp|व्हॉट्सअॅप)(?:\\s+(?:वर|var))?")
-                .matcher(recipientSource);
-        if (!recipientMatch.find()) return false;
-        String recipient = recipientMatch.group(1).trim();
-        recipient = recipient.replaceAll("(?iu)\\b(?:please|मला|भाऊ)\\b", "").trim();
-        if (recipient.isEmpty()) return false;
+        // Unquoted Marathi/Hinglish speech forms.
+        if (body == null) {
+            java.util.regex.Matcher bodyMatcher = java.util.regex.Pattern
+                    .compile("(?iu)(?:message|मेसेज|msg)\\s+(?:(?:कर|करा|पाठव|send|kar|pathav)\\s*)?(?:की|कि|ki|that|म्हणून|:|,|-)?\\s*(.{2,500})$")
+                    .matcher(text);
+            if (bodyMatcher.find()) body = bodyMatcher.group(1).trim();
+        }
+        if (body == null) {
+            java.util.regex.Matcher kiMatcher = java.util.regex.Pattern
+                    .compile("(?iu)(?:कि|की|ki|that)\\s+(.{2,500}?)(?:\\s+(?:message|मेसेज|msg)\\s+(?:कर|करा|पाठव|send|kar|pathav))?\\s*$")
+                    .matcher(text);
+            if (kiMatcher.find()) body = kiMatcher.group(1).trim();
+        }
+        if (body == null || body.isEmpty()) {
+            responseText.setText("WhatsApp recipient " + recipient + " समजला, पण message मजकूर स्पष्ट मिळाला नाही. 'message: ...' असे बोला.");
+            speak("Message मजकूर स्पष्ट मिळाला नाही");
+            return true;
+        }
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -585,11 +603,11 @@ public class MainActivity extends AppCompatActivity {
             responseText.setText(result);
             speak(result);
         } catch (Exception e) {
-            responseText.setText("WhatsApp draft उघडता आला नाही.");
+            responseText.setText("WhatsApp action failed: " + e.getClass().getSimpleName());
+            speak("WhatsApp उघडता आले नाही");
         }
         return true;
     }
-
 
     /*
      * =====================================================
