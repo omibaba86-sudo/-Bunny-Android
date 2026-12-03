@@ -360,55 +360,22 @@ public class BunnyVoiceService extends Service {
             return false;
         }
 
-        String value =
-                text.toLowerCase(
-                        Locale.ROOT
-                ).trim();
+        String value = text.toLowerCase(Locale.ROOT)
+                .replaceAll("[,।!?]+", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
 
-        value =
-                value.replace(
-                        ",",
-                        " "
-                );
-
-        value =
-                value.replace(
-                        "  ",
-                        " "
-                );
-
-        /*
-         * English
-         */
+        // English recognition variants.
         if (value.equals("bunny") ||
                 value.startsWith("bunny ") ||
-                value.contains("hey bunny")) {
-
+                value.contains("hey bunny") ||
+                value.contains("hi bunny")) {
             return true;
         }
 
-        /*
-         * Marathi / Hindi speech recognition
-         */
-        if (value.equals("बनी") ||
-                value.startsWith("बनी ") ||
-                value.contains("हे बनी") ||
-                value.contains("हे बनी")) {
-
-            return true;
-        }
-
-        /*
-         * Sometimes Google recognition produces
-         * slightly different spacing.
-         */
-        if (value.contains("हे") &&
-                value.contains("बनी")) {
-
-            return true;
-        }
-
-        return false;
+        // Marathi / Hindi recognition variants.
+        return value.contains("बनी") ||
+                value.contains("बन्नी");
     }
 
     // =========================================================
