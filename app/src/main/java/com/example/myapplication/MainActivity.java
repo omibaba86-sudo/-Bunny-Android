@@ -291,36 +291,6 @@ public class MainActivity extends AppCompatActivity {
 
 
         /*
-         * CONTACTS
-         */
-
-        if (ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.READ_CONTACTS
-        ) != PackageManager.PERMISSION_GRANTED) {
-
-            permissions.add(
-                    Manifest.permission.READ_CONTACTS
-            );
-        }
-
-
-        /*
-         * PHONE
-         */
-
-        if (ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.CALL_PHONE
-        ) != PackageManager.PERMISSION_GRANTED) {
-
-            permissions.add(
-                    Manifest.permission.CALL_PHONE
-            );
-        }
-
-
-        /*
          * REQUEST
          */
 
