@@ -47,6 +47,12 @@ public class ToolEngine {
 
             switch (tool) {
 
+                case "market_quote":
+                case "stock_quote":
+                case "share_quote":
+                case "crypto_quote":
+                    return marketQuote(args);
+
                 case "open_settings":
                     return openSettings();
 
@@ -98,6 +104,83 @@ public class ToolEngine {
         }
     }
 
+
+
+    // Live market lookup: CoinGecko public API for crypto; Yahoo Finance chart endpoint for NSE/BSE/US symbols.
+    private String marketQuote(JSONObject args) {
+        String symbol = args.optString("symbol", args.optString("ticker", args.optString("coin", ""))).trim();
+        String type = args.optString("asset_type", args.optString("market", "auto")).toLowerCase(Locale.ROOT);
+        if (symbol.isEmpty()) return "Market quote साठी symbol द्या (उदा. BTC, RELIANCE.NS, TCS.NS, ^NSEI).";
+        HttpURLConnection connection = null;
+        try {
+            boolean crypto = type.contains("crypto") || (!symbol.contains(".") && !symbol.startsWith("^")
+                    && (symbol.equalsIgnoreCase("BTC") || symbol.equalsIgnoreCase("ETH")
+                    || symbol.equalsIgnoreCase("SOL") || symbol.equalsIgnoreCase("XRP")
+                    || symbol.equalsIgnoreCase("DOGE") || symbol.equalsIgnoreCase("ADA")));
+            String endpoint;
+            if (crypto) {
+                String id = symbol.toLowerCase(Locale.ROOT);
+                if (id.equals("btc")) id = "bitcoin";
+                else if (id.equals("eth")) id = "ethereum";
+                else if (id.equals("sol")) id = "solana";
+                else if (id.equals("xrp")) id = "ripple";
+                else if (id.equals("doge")) id = "dogecoin";
+                else if (id.equals("ada")) id = "cardano";
+                endpoint = "https://api.coingecko.com/api/v3/simple/price?ids=" + Uri.encode(id)
+                        + "&vs_currencies=inr,usd&include_24hr_change=true";
+            } else {
+                String ticker = symbol.toUpperCase(Locale.ROOT);
+                if (!ticker.startsWith("^") && !ticker.contains(".") && !ticker.matches("\\d+")) ticker += ".NS";
+                endpoint = "https://query1.finance.yahoo.com/v8/finance/chart/" + Uri.encode(ticker)
+                        + "?range=5d&interval=1d";
+            }
+            URL url = new URL(endpoint);
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET"); connection.setConnectTimeout(12000); connection.setReadTimeout(15000);
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0 BunnyAndroid/1.3");
+            int code = connection.getResponseCode();
+            if (code != 200) return "Live market API ने HTTP " + code + " दिला. थोड्या वेळाने retry करा; मी stale quote बनवणार नाही.";
+            BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+            StringBuilder body = new StringBuilder(); String line;
+            while ((line = reader.readLine()) != null) body.append(line);
+            reader.close();
+            JSONObject root = new JSONObject(body.toString());
+            if (crypto) {
+                JSONObject coin = root.optJSONObject(symbol.toLowerCase(Locale.ROOT));
+                if (coin == null) {
+                    String id = symbol.equalsIgnoreCase("BTC") ? "bitcoin" : symbol.equalsIgnoreCase("ETH") ? "ethereum" : symbol.toLowerCase(Locale.ROOT);
+                    coin = root.optJSONObject(id);
+                }
+                if (coin == null) return "CoinGecko ने " + symbol + " साठी quote दिला नाही. coin ID वापरून पुन्हा विचारा.";
+                return "LIVE CRYPTO • " + symbol.toUpperCase(Locale.ROOT) + "\\nINR ₹" + coin.optDouble("inr", 0)
+                        + " • USD $" + coin.optDouble("usd", 0) + "\\n24h change: "
+                        + String.format(Locale.US, "%.2f%%", coin.optDouble("inr_24h_change", coin.optDouble("usd_24h_change", 0)))
+                        + "\\nSource: CoinGecko public API. Fetch timestamp: " + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new java.util.Date());
+            }
+            JSONObject chart = root.optJSONObject("chart");
+            JSONArray results = chart == null ? null : chart.optJSONArray("result");
+            JSONObject result = results == null ? null : results.optJSONObject(0);
+            if (result == null) return "Yahoo Finance कडून " + symbol + " साठी market data नाही.";
+            JSONObject meta = result.optJSONObject("meta");
+            JSONObject indicators = result.optJSONObject("indicators");
+            JSONArray quoteArr = indicators == null ? null : indicators.optJSONArray("quote");
+            JSONObject quote = quoteArr == null ? null : quoteArr.optJSONObject(0);
+            JSONArray closes = quote == null ? null : quote.optJSONArray("close");
+            double last = meta == null ? 0 : meta.optDouble("regularMarketPrice", 0);
+            double prev = meta == null ? 0 : meta.optDouble("chartPreviousClose", 0);
+            if (last <= 0 && closes != null) for (int i=closes.length()-1;i>=0;i--) if (!closes.isNull(i)) { last=closes.optDouble(i); break; }
+            if (prev <= 0 && closes != null) for (int i=0;i<closes.length();i++) if (!closes.isNull(i)) { prev=closes.optDouble(i); break; }
+            if (last <= 0) return "Yahoo Finance quote रिकामा आहे. Symbol तपासा.";
+            double change = prev > 0 ? (last-prev)*100.0/prev : 0;
+            String currency = meta == null ? "INR" : meta.optString("currency", "INR");
+            return "LIVE/RECENT MARKET • " + (meta == null ? symbol : meta.optString("symbol", symbol))
+                    + "\\nPrice: " + currency + " " + last + "\\nChange vs previous close: " + String.format(Locale.US, "%.2f%%", change)
+                    + "\\nSource: Yahoo Finance chart endpoint. Market may be closed; quote timestamp is provider's latest.";
+        } catch (Exception e) {
+            return "Market quote fetch अपयशी: " + safeMessage(e);
+        } finally { if (connection != null) connection.disconnect(); }
+    }
 
     // ============================================================
     // SETTINGS
