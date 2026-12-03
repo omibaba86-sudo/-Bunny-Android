@@ -537,8 +537,14 @@ public class MainActivity extends AppCompatActivity {
         java.util.regex.Matcher quoted = java.util.regex.Pattern
                 .compile("['“”‘’\\\"]([^'“”‘’\\\"]{2,500})['“”‘’\\\"]")
                 .matcher(text);
-        if (quoted.find()) {
-            body = quoted.group(1).trim();
+        String lastQuoted = null;
+        while (quoted.find()) {
+            String candidate = quoted.group(1).trim();
+            // A quoted recipient (e.g. 'Tanu') is not the message body.
+            if (!candidate.equalsIgnoreCase("Tanu") && candidate.length() >= 2) lastQuoted = candidate;
+        }
+        if (lastQuoted != null) {
+            body = lastQuoted;
         } else {
             // Voice transcription usually omits quotation marks; support natural
             // phrasing such as "Tanu la WhatsApp var message kar ki mi zoptoy".
