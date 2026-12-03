@@ -88,8 +88,9 @@ jobs:
       - name: Verify APK package and signature
         env:
           PROJECT_DIR: ${{ env.PROJECT_DIR }}
+          APK_VARIANT: ${{ steps.signing.outputs.variant }}
         run: |
-          APK=$(find "$PROJECT_DIR/app/build/outputs/apk" -type f -name '*.apk' | head -n 1)
+          APK=$(find "$PROJECT_DIR/app/build/outputs/apk/$APK_VARIANT" -type f -name '*.apk' | head -n 1)
           test -n "$APK"
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
           APKANALYZER=$(find "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/tools" -type f -name apkanalyzer 2>/dev/null | head -n 1)
