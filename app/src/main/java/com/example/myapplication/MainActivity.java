@@ -291,6 +291,18 @@ public class MainActivity extends AppCompatActivity {
 
 
         /*
+         * CONTACTS: optional permission enables voice commands such as
+         * "Tanula la message draft kar". SMS/WhatsApp still require
+         * the user to review and tap Send.
+         */
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.READ_CONTACTS
+        ) != PackageManager.PERMISSION_GRANTED) {
+            permissions.add(Manifest.permission.READ_CONTACTS);
+        }
+
+        /*
          * REQUEST
          */
 
