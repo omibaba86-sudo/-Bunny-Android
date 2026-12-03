@@ -153,10 +153,10 @@ public class ToolEngine {
                     coin = root.optJSONObject(id);
                 }
                 if (coin == null) return "CoinGecko ने " + symbol + " साठी quote दिला नाही. coin ID वापरून पुन्हा विचारा.";
-                return "LIVE CRYPTO • " + symbol.toUpperCase(Locale.ROOT) + "\\nINR ₹" + coin.optDouble("inr", 0)
-                        + " • USD $" + coin.optDouble("usd", 0) + "\\n24h change: "
+                return "LIVE CRYPTO • " + symbol.toUpperCase(Locale.ROOT) + "\nINR ₹" + coin.optDouble("inr", 0)
+                        + " • USD $" + coin.optDouble("usd", 0) + "\n24h change: "
                         + String.format(Locale.US, "%.2f%%", coin.optDouble("inr_24h_change", coin.optDouble("usd_24h_change", 0)))
-                        + "\\nSource: CoinGecko public API. Fetch timestamp: " + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new java.util.Date());
+                        + "\nSource: CoinGecko public API. Fetch timestamp: " + new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(new java.util.Date());
             }
             JSONObject chart = root.optJSONObject("chart");
             JSONArray results = chart == null ? null : chart.optJSONArray("result");
@@ -175,8 +175,8 @@ public class ToolEngine {
             double change = prev > 0 ? (last-prev)*100.0/prev : 0;
             String currency = meta == null ? "INR" : meta.optString("currency", "INR");
             return "LIVE/RECENT MARKET • " + (meta == null ? symbol : meta.optString("symbol", symbol))
-                    + "\\nPrice: " + currency + " " + last + "\\nChange vs previous close: " + String.format(Locale.US, "%.2f%%", change)
-                    + "\\nSource: Yahoo Finance chart endpoint. Market may be closed; quote timestamp is provider's latest.";
+                    + "\nPrice: " + currency + " " + last + "\nChange vs previous close: " + String.format(Locale.US, "%.2f%%", change)
+                    + "\nSource: Yahoo Finance chart endpoint. Market may be closed; quote timestamp is provider's latest.";
         } catch (Exception e) {
             return "Market quote fetch अपयशी: " + safeMessage(e);
         } finally { if (connection != null) connection.disconnect(); }
