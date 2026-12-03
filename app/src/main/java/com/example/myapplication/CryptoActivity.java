@@ -1,6 +1,7 @@
 package com.example.myapplication;
 
 import android.graphics.Color;
+import android.net.Uri;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -199,6 +200,64 @@ public class CryptoActivity extends AppCompatActivity {
             row.setOnClickListener(v -> selectCoin(coin));
             coinList.addView(row);
         }
+        TextView equityHeading = panelText("📊 NSE / BSE • STOCK & INDEX QUICK SCANNER");
+        coinList.addView(equityHeading);
+        String[][] watch = {
+                {"^NSEI", "NIFTY 50"}, {"^BSESN", "SENSEX"},
+                {"RELIANCE.NS", "RELIANCE"}, {"TCS.NS", "TCS"},
+                {"INFY.NS", "INFOSYS"}, {"HDFCBANK.NS", "HDFC BANK"},
+                {"ICICIBANK.NS", "ICICI BANK"}, {"SBIN.NS", "SBI"}
+        };
+        for (String[] item : watch) {
+            TextView card = panelText(item[1] + " • " + item[0] + "\\nFetching latest provider quote…");
+            coinList.addView(card);
+            loadEquityQuote(item[0], item[1], card);
+        }
+    }
+
+    private void loadEquityQuote(String ticker, String label, TextView card) {
+        executor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://query1.finance.yahoo.com/v8/finance/chart/"
+                        + Uri.encode(ticker) + "?range=5d&interval=1d");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(15000);
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setRequestProperty("User-Agent", "Mozilla/5.0 BunnyAndroid/1.3");
+                int code = connection.getResponseCode();
+                if (code != 200) throw new Exception("HTTP " + code);
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                StringBuilder body = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) body.append(line);
+                reader.close();
+                JSONObject root = new JSONObject(body.toString());
+                JSONObject chart = root.optJSONObject("chart");
+                JSONArray results = chart == null ? null : chart.optJSONArray("result");
+                JSONObject result = results == null ? null : results.optJSONObject(0);
+                if (result == null) throw new Exception("No quote data");
+                JSONObject meta = result.optJSONObject("meta");
+                JSONObject indicators = result.optJSONObject("indicators");
+                JSONArray quotes = indicators == null ? null : indicators.optJSONArray("quote");
+                JSONObject quote = quotes == null ? null : quotes.optJSONObject(0);
+                JSONArray closes = quote == null ? null : quote.optJSONArray("close");
+                double price = meta == null ? 0 : meta.optDouble("regularMarketPrice", 0);
+                double previous = meta == null ? 0 : meta.optDouble("chartPreviousClose", 0);
+                if (price <= 0 && closes != null) for (int i=closes.length()-1;i>=0;i--) if (!closes.isNull(i)) { price=closes.optDouble(i); break; }
+                if (previous <= 0 && closes != null) for (int i=0;i<closes.length();i++) if (!closes.isNull(i)) { previous=closes.optDouble(i); break; }
+                if (price <= 0) throw new Exception("Empty price");
+                final double p=price, prev=previous;
+                final String currency=meta==null?"INR":meta.optString("currency","INR");
+                runOnUiThread(() -> card.setText(label + " • " + ticker + "\\n" + currency + " " + priceFormat.format(p)
+                        + (prev>0?"\\nChange vs previous close: "+String.format(Locale.US,"%.2f%%",(p-prev)*100.0/prev):"")
+                        + "\\nYahoo Finance • latest provider quote (may be delayed/market closed)"));
+            } catch (Exception e) {
+                runOnUiThread(() -> card.setText(label + " • " + ticker + "\\nQuote unavailable: " + e.getMessage()));
+            } finally { if (connection != null) connection.disconnect(); }
+        });
     }
 
     private void selectCoin(JSONObject coin) {
