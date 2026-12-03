@@ -506,17 +506,17 @@ public class MainActivity extends AppCompatActivity {
                 || lower.contains("पाठव") || lower.contains("send"))) return false;
 
         java.util.regex.Matcher quoted = java.util.regex.Pattern
-                .compile("[‘’'“”\\\u0022]([^‘’'“”\\\u0022]{2,500})[‘’'“”\\\u0022]")
+                .compile("['“”‘’\\\"]([^'“”‘’\\\"]{2,500})['“”‘’\\\"]")
                 .matcher(text);
         if (!quoted.find()) return false;
         String body = quoted.group(1).trim();
 
         java.util.regex.Matcher recipientMatch = java.util.regex.Pattern
-                .compile("(?iu)^\\\\s*([\\\\p{L}][\\\\p{L}\\\\p{M} .'-]{0,35}?)\\\\s+(?:ला|ला|ko)\\\\s+(?:whatsapp|व्हॉट्सअॅप)")
+                .compile("(?iu)^\\s*([\\p{L}][\\p{L}\\p{M} .'-]{0,35}?)\\s+(?:ला|ko)\\s+(?:whatsapp|व्हॉट्सअॅप)")
                 .matcher(text);
         if (!recipientMatch.find()) return false;
         String recipient = recipientMatch.group(1).trim();
-        recipient = recipient.replaceAll("(?iu)\\\\b(?:please|मला|भाऊ)\\\\b", "").trim();
+        recipient = recipient.replaceAll("(?iu)\\b(?:please|मला|भाऊ)\\b", "").trim();
         if (recipient.isEmpty()) return false;
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
