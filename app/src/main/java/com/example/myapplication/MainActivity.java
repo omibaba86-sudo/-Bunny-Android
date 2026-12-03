@@ -344,6 +344,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void startBunnyVoiceService() {
 
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+
         try {
 
             Intent intent =
@@ -1878,6 +1883,10 @@ public class MainActivity extends AppCompatActivity {
 
 
     private void resumeWakeListener() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
         try {
             Intent intent = new Intent(this, BunnyVoiceService.class);
             intent.setAction(BunnyVoiceService.ACTION_RESUME_LISTENING);
@@ -1973,6 +1982,18 @@ public class MainActivity extends AppCompatActivity {
                 permissions,
                 grantResults
         );
+
+        // The initial permission request groups microphone, contacts and phone permissions.
+        if (requestCode == 5000) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED) {
+                responseText.setText("Microphone permission मिळाली भाऊ 🎤");
+                startBunnyVoiceService();
+            } else {
+                responseText.setText("Voice आणि Hey Bunny वापरण्यासाठी Microphone permission द्या.");
+            }
+            return;
+        }
 
 
         /*
