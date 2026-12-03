@@ -15,16 +15,23 @@ if (keystorePropsFile.exists()) {
     keystoreProps.load(FileInputStream(keystorePropsFile))
 }
 
-val hasValidSigningProps = keystorePropsFile.exists().also { exists ->
+val envSigningValues = listOf(
+    System.getenv("BUNNY_KEYSTORE_PATH"),
+    System.getenv("BUNNY_STORE_PASSWORD"),
+    System.getenv("BUNNY_KEY_ALIAS"),
+    System.getenv("BUNNY_KEY_PASSWORD")
+)
+val hasEnvironmentSigning = envSigningValues.all { !it.isNullOrBlank() }
+
+val hasValidSigningProps = hasEnvironmentSigning || (keystorePropsFile.exists().also { exists ->
     if (exists) {
         FileInputStream(keystorePropsFile).use { keystoreProps.load(it) }
     }
 }.let {
-    listOf("storeFile", "storePassword", 
-            "keyAlias", "keyPassword").all { key ->
+    listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all { key ->
         keystoreProps[key] != null
     }
-}
+})
 
 
 android {
@@ -39,10 +46,17 @@ android {
     signingConfigs {
         if (hasValidSigningProps) {
             create("release") {
-                storeFile = rootProject.file(keystoreProps["storeFile"] as String)
-                storePassword = keystoreProps["storePassword"] as String
-                keyAlias = keystoreProps["keyAlias"] as String
-                keyPassword = keystoreProps["keyPassword"] as String
+                if (hasEnvironmentSigning) {
+                    storeFile = file(System.getenv("BUNNY_KEYSTORE_PATH")!!)
+                    storePassword = System.getenv("BUNNY_STORE_PASSWORD")
+                    keyAlias = System.getenv("BUNNY_KEY_ALIAS")
+                    keyPassword = System.getenv("BUNNY_KEY_PASSWORD")
+                } else {
+                    storeFile = rootProject.file(keystoreProps["storeFile"] as String)
+                    storePassword = keystoreProps["storePassword"] as String
+                    keyAlias = keystoreProps["keyAlias"] as String
+                    keyPassword = keystoreProps["keyPassword"] as String
+                }
             }
         }
     }
