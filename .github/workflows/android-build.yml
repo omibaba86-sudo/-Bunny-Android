@@ -52,10 +52,14 @@ jobs:
         id: signing
         env:
           BUNNY_KEYSTORE_BASE64: ${{ secrets.BUNNY_KEYSTORE_BASE64 }}
+          BUNNY_STORE_PASSWORD: ${{ secrets.BUNNY_STORE_PASSWORD }}
+          BUNNY_KEY_ALIAS: ${{ secrets.BUNNY_KEY_ALIAS }}
+          BUNNY_KEY_PASSWORD: ${{ secrets.BUNNY_KEY_PASSWORD }}
         run: |
-          if [ -n "$BUNNY_KEYSTORE_BASE64" ] && [ -n "${{ secrets.BUNNY_STORE_PASSWORD }}" ] && [ -n "${{ secrets.BUNNY_KEY_ALIAS }}" ] && [ -n "${{ secrets.BUNNY_KEY_PASSWORD }}" ]; then
+          if [ -n "$BUNNY_KEYSTORE_BASE64" ] && [ -n "$BUNNY_STORE_PASSWORD" ] && [ -n "$BUNNY_KEY_ALIAS" ] && [ -n "$BUNNY_KEY_PASSWORD" ]; then
             mkdir -p "$PROJECT_DIR/keystore"
-            echo "$BUNNY_KEYSTORE_BASE64" | base64 --decode > "$PROJECT_DIR/keystore/bunny-release.keystore"
+            printf '%s' "$BUNNY_KEYSTORE_BASE64" | base64 --decode > "$PROJECT_DIR/keystore/bunny-release.keystore"
+            test -s "$PROJECT_DIR/keystore/bunny-release.keystore"
             echo "variant=release" >> "$GITHUB_OUTPUT"
           else
             echo "variant=debug" >> "$GITHUB_OUTPUT"
