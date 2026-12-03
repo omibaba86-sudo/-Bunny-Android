@@ -523,7 +523,7 @@ public class MainActivity extends AppCompatActivity {
         if (body.isEmpty()) return false;
 
         java.util.regex.Matcher recipientMatch = java.util.regex.Pattern
-                .compile("(?iu)^\\s*([\\p{L}][\\p{L}\\p{M} .'-]{0,35}?)\\s+(?:ला|ko)\\s+(?:whatsapp|व्हॉट्सअॅप)(?:\\s+(?:वर|var))?")
+                .compile("(?iu)^\\s*([\\p{L}][\\p{L}\\p{M} .'-]{0,35}?)\\s+(?:ला|la|ko)\\s+(?:whatsapp|व्हॉट्सअॅप)(?:\\s+(?:वर|var))?")
                 .matcher(text);
         if (!recipientMatch.find()) return false;
         String recipient = recipientMatch.group(1).trim();
