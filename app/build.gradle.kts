@@ -65,7 +65,8 @@ android {
         applicationId = "com.example.myapplication"
         minSdk = 21 
         targetSdk = 36  
-        versionCode = 8
+        // Use monotonically increasing GitHub Actions run numbers so each CI APK can upgrade the previous one.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 8
         versionName = "1.7"
         
         vectorDrawables { 
