@@ -1140,16 +1140,26 @@ public class ToolEngine {
     // ============================================================
 
     private String composeSms(JSONObject args) {
-        String number = args.optString("number", args.optString("phone", "")).trim();
+        String recipient = args.optString("number",
+                args.optString("phone", args.optString("to", args.optString("recipient", "")))).trim();
         String message = args.optString("message", args.optString("text", "")).trim();
-        if (number.isEmpty()) return "SMS साठी फोन नंबर सांगा.";
+        if (recipient.isEmpty()) return "SMS साठी contact नाव किंवा फोन नंबर सांगा.";
+        String number = recipient;
+        if (!recipient.matches("[+0-9() .-]{5,}")) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
+                    != PackageManager.PERMISSION_GRANTED)
+                return "Contact नावाने message करण्यासाठी Bunny ला Contacts permission द्या; नंतर पुन्हा सांगा.";
+            number = resolveContactPhone(recipient);
+            if ("__AMBIGUOUS__".equals(number)) return "या नावाचे एकापेक्षा जास्त contacts आहेत. पूर्ण नाव किंवा नंबर सांगा.";
+            if (number == null) return "Contacts मध्ये '" + recipient + "' सापडला नाही.";
+        }
         try {
-            Uri uri = Uri.fromParts("smsto", number, null);
+            Uri uri = Uri.fromParts("smsto", number.replaceAll("[^+0-9]", ""), null);
             Intent intent = new Intent(Intent.ACTION_SENDTO, uri);
             intent.putExtra("sms_body", message);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
-            return "SMS तयार केला आहे. पाठवण्यापूर्वी तपासून Send दाबा.";
+            return "SMS draft तयार केला. Recipient आणि मजकूर तपासून Send दाबा.";
         } catch (Exception e) {
             return "SMS app उघडता आला नाही.";
         }
@@ -1160,18 +1170,61 @@ public class ToolEngine {
     // ============================================================
 
     private String composeWhatsApp(JSONObject args) {
-        String number = args.optString("number", args.optString("phone", "")).replaceAll("[^0-9+]", "");
+        String recipient = args.optString("number",
+                args.optString("phone", args.optString("to", args.optString("recipient", "")))).trim();
         String message = args.optString("message", args.optString("text", "")).trim();
-        if (number.isEmpty()) return "WhatsApp साठी नंबर सांगा.";
+        if (recipient.isEmpty()) return "WhatsApp साठी contact नाव किंवा नंबर सांगा.";
+        String number = recipient;
+        if (!recipient.matches("[+0-9() .-]{5,}")) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS)
+                    != PackageManager.PERMISSION_GRANTED)
+                return "Contact नावाने WhatsApp उघडण्यासाठी Bunny ला Contacts permission द्या; नंतर पुन्हा सांगा.";
+            number = resolveContactPhone(recipient);
+            if ("__AMBIGUOUS__".equals(number)) return "या नावाचे अनेक contacts आहेत. पूर्ण नाव किंवा नंबर सांगा.";
+            if (number == null) return "Contacts मध्ये '" + recipient + "' सापडला नाही.";
+        }
+        number = number.replaceAll("[^0-9]", "");
         try {
-            Uri uri = Uri.parse("https://wa.me/" + number.replace("+", ""))
+            Uri uri = Uri.parse("https://wa.me/" + number)
                     .buildUpon().appendQueryParameter("text", message).build();
             Intent intent = new Intent(Intent.ACTION_VIEW, uri);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.startActivity(intent);
-            return "WhatsApp chat उघडली. Message तपासून Send करा.";
+            return "WhatsApp chat आणि message draft उघडला. तपासून Send करा.";
         } catch (Exception e) {
             return "WhatsApp chat उघडता आली नाही.";
+        }
+    }
+
+    // Resolve a spoken contact name only when the match is unambiguous.
+    private String resolveContactPhone(String displayName) {
+        Cursor cursor = null;
+        java.util.LinkedHashSet<String> numbers = new java.util.LinkedHashSet<>();
+        java.util.LinkedHashSet<String> exactNumbers = new java.util.LinkedHashSet<>();
+        try {
+            Uri lookupUri = ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI
+                    .buildUpon().appendPath(displayName).build();
+            cursor = context.getContentResolver().query(lookupUri,
+                    new String[]{ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                            ContactsContract.CommonDataKinds.Phone.NUMBER},
+                    null, null, ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC");
+            if (cursor == null) return null;
+            while (cursor.moveToNext()) {
+                String name = cursor.getString(0);
+                String phone = cursor.getString(1);
+                if (phone == null || phone.trim().isEmpty()) continue;
+                String normalized = phone.replaceAll("[^+0-9]", "");
+                numbers.add(normalized);
+                if (name != null && name.trim().equalsIgnoreCase(displayName.trim()))
+                    exactNumbers.add(normalized);
+            }
+            if (exactNumbers.size() == 1) return exactNumbers.iterator().next();
+            if (exactNumbers.size() > 1 || numbers.size() > 1) return "__AMBIGUOUS__";
+            return numbers.isEmpty() ? null : numbers.iterator().next();
+        } catch (SecurityException denied) {
+            return null;
+        } finally {
+            if (cursor != null) cursor.close();
         }
     }
 
