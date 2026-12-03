@@ -76,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView modeStatusText;
     private String selectedExpertMode = "AUTO";
     private String pendingUserMessage = "";
+    private boolean requestInProgress = false;
 
 
     /*
@@ -610,6 +611,12 @@ public class MainActivity extends AppCompatActivity {
     private void askAIAndShow(
             String message
     ) {
+
+        // Allow only one in-flight request to protect response and memory pairing.
+        if (requestInProgress) return;
+        requestInProgress = true;
+        if (sendButton != null) sendButton.setEnabled(false);
+        if (voiceButton != null) voiceButton.setEnabled(false);
 
         pendingUserMessage = message;
 
@@ -1354,6 +1361,10 @@ public class MainActivity extends AppCompatActivity {
             pendingUserMessage = "";
         }
 
+        requestInProgress = false;
+        if (sendButton != null) sendButton.setEnabled(true);
+        if (voiceButton != null) voiceButton.setEnabled(true);
+
         responseText.setText(
                 finalAnswer
         );
@@ -1382,6 +1393,11 @@ public class MainActivity extends AppCompatActivity {
                     "काहीतरी problem झाला भाऊ.";
         }
 
+
+        requestInProgress = false;
+        pendingUserMessage = "";
+        if (sendButton != null) sendButton.setEnabled(true);
+        if (voiceButton != null) voiceButton.setEnabled(true);
 
         responseText.setText(
                 error
