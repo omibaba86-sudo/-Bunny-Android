@@ -617,6 +617,11 @@ public class MainActivity extends AppCompatActivity {
         requestInProgress = true;
         if (sendButton != null) sendButton.setEnabled(false);
         if (voiceButton != null) voiceButton.setEnabled(false);
+        if (autoModeButton != null) autoModeButton.setEnabled(false);
+        if (tradingModeButton != null) tradingModeButton.setEnabled(false);
+        if (codingModeButton != null) codingModeButton.setEnabled(false);
+        if (editingModeButton != null) editingModeButton.setEnabled(false);
+        if (creatorModeButton != null) creatorModeButton.setEnabled(false);
 
         pendingUserMessage = message;
 
@@ -1364,6 +1369,11 @@ public class MainActivity extends AppCompatActivity {
         requestInProgress = false;
         if (sendButton != null) sendButton.setEnabled(true);
         if (voiceButton != null) voiceButton.setEnabled(true);
+        if (autoModeButton != null) autoModeButton.setEnabled(true);
+        if (tradingModeButton != null) tradingModeButton.setEnabled(true);
+        if (codingModeButton != null) codingModeButton.setEnabled(true);
+        if (editingModeButton != null) editingModeButton.setEnabled(true);
+        if (creatorModeButton != null) creatorModeButton.setEnabled(true);
 
         responseText.setText(
                 finalAnswer
@@ -1398,6 +1408,11 @@ public class MainActivity extends AppCompatActivity {
         pendingUserMessage = "";
         if (sendButton != null) sendButton.setEnabled(true);
         if (voiceButton != null) voiceButton.setEnabled(true);
+        if (autoModeButton != null) autoModeButton.setEnabled(true);
+        if (tradingModeButton != null) tradingModeButton.setEnabled(true);
+        if (codingModeButton != null) codingModeButton.setEnabled(true);
+        if (editingModeButton != null) editingModeButton.setEnabled(true);
+        if (creatorModeButton != null) creatorModeButton.setEnabled(true);
 
         responseText.setText(
                 error
