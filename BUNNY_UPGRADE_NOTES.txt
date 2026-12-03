@@ -1,27 +1,45 @@
-BUNNY PROJECT - SAFE INCREMENTAL UPDATE
+BUNNY CONSOLIDATED NATIVE TOOL UPDATE
+====================================
 
-Updated file:
-app/src/main/java/com/example/myapplication/ToolEngine.java
+Native Android ToolEngine capabilities (all actions dispatched by MainActivity tool_call):
+- market_quote / stock_quote / share_quote / crypto_quote: live quote lookup (Yahoo Finance / CoinGecko endpoints; provider caveats apply).
+- open_settings / open_system_settings: general or category settings (wifi, bluetooth, location, display, sound, battery, apps, date_time, accessibility, security).
+- open_app: launch installed app by supported alias/name.
+- set_alarm: opens Android Clock alarm workflow.
+- set_timer / create_timer: duration_seconds (1..86400), optional label; launches Clock timer UI and user confirms Start.
+- call_contact: contact name; opens ACTION_DIAL with number, never places call automatically.
+- set_volume: stream and level 0..100.
+- get_battery: battery level/charging state.
+- get_device_status / system_diagnostics: device/permission/battery diagnostics, privacy-minimized.
+- get_storage_status / storage_diagnostics: app-private filesystem capacity only.
+- get_network_status / network_diagnostics: transport/internet validation only; does not collect SSID/IP.
+- web_search / search_web: opens Google query in browser.
+- open_website / open_url: opens validated HTTP(S) site in browser.
+- search_maps / navigate: opens Maps route for destination.
+- send_sms / send_message: prepares SMS draft; user reviews and taps Send.
+- whatsapp_message / whatsapp / send_whatsapp / open_whatsapp_chat: prepares WhatsApp text; user reviews and taps Send.
+- create_calendar_event / add_calendar_event: title, begin_time/end_time as Unix epoch milliseconds, optional description; launches calendar insert UI, user saves.
+- share_text / share_content: text and optional title; opens Android Sharesheet, user chooses destination and confirms.
 
-New device actions added:
-1) set_volume
-   Arguments: {"stream":"music","level":50}
-   stream supports music (default), ring/ringtone, alarm, notification, voice/call.
-   level is 0-100.
-2) get_battery
-   No arguments. Returns battery percentage and charging state.
+SAFETY
+------
+Calls, SMS, WhatsApp, Calendar and Share actions remain user-confirmed through native UI.
+No message is silently sent, no calendar event silently saved, and no direct call placed.
+Network diagnostics intentionally omit SSID/IP collection.
+No direct flashlight, arbitrary file access, SMS sending, payment, or background surveillance is implemented.
 
-Existing actions and backend URL were preserved.
+IMPORTANT BACKEND TOOL-SCHEMA REQUIREMENT
+----------------------------------------
+The deployed Google Apps Script endpoint is not included in this repository. The Android router and MainActivity prompt are updated, but the remote OpenAI tool/function declarations must also include the new tool names and JSON schemas for the model to invoke them. Required newly exposed names:
+- get_network_status: {}
+- set_timer: {duration_seconds: integer 1..86400, label?: string}
+- create_calendar_event: {title: string, begin_time: integer epoch-ms, end_time: integer epoch-ms, description?: string}
+- share_text: {text: string, title?: string}
+- open_settings: {category?: string}
+Existing functions such as open_app, set_alarm, call_contact, set_volume, get_battery, diagnostics, search/maps, SMS/WhatsApp and market_quote should remain declared.
+Do not paste OpenAI API keys into Android source or public GitHub; keep credentials in Apps Script properties/server-side secrets.
 
-IMPORTANT BACKEND STEP:
-The Google Apps Script / OpenAI tool definitions must also expose these exact tool names:
-- set_volume with integer level (0..100) and optional stream string
-- get_battery with no required arguments
-Otherwise the app can execute these actions, but the AI backend will never request them.
-
-BUILD NOTE:
-This ZIP does not solve the previously observed AAPT2 host-binary problem. The AAPT2 binary downloaded by Gradle was a Linux x86-64 executable and cannot run on the phone's ARM Android environment. Do not mistake source changes for a successful APK build.
-
-REMOTE BUILD WORKFLOW:
-A GitHub Actions workflow was added at .github/workflows/android-build.yml.
-After uploading this project to a GitHub repository, open Actions -> Bunny Android APK -> Run workflow (or push to main/master). The generated app-debug.apk will be available as the Bunny-debug-apk artifact. This builds on Linux x86-64 and avoids running the x86 AAPT2 executable on the ARM phone.
+BUILD
+-----
+GitHub Actions: .github/workflows/android-build.yml
+Latest source changes are committed to main; use the newest successful run artifact only.
