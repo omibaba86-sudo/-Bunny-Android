@@ -1,30 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="85.84757"
-                android:endY="92.4963"
-                android:startX="42.9492"
-                android:startY="49.59793"
-                android:type="linear">
-                <item
-                    android:color="#44000000"
-                    android:offset="0.0" />
-                <item
-                    android:color="#00000000"
-                    android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
+    <!-- Bunny ears -->
+    <path
+        android:fillColor="#F4F6FF"
+        android:pathData="M35,49 C29,38 22,20 28,15 C35,9 43,25 48,42 Z" />
+    <path
+        android:fillColor="#F4F6FF"
+        android:pathData="M73,49 C79,38 86,20 80,15 C73,9 65,25 60,42 Z" />
+    <path
+        android:fillColor="#F3A6C8"
+        android:pathData="M34,37 C31,29 29,21 31,20 C34,19 39,31 42,39 Z" />
+    <path
+        android:fillColor="#F3A6C8"
+        android:pathData="M74,37 C77,29 79,21 77,20 C74,19 69,31 66,39 Z" />
+    <!-- Face -->
     <path
         android:fillColor="#FFFFFF"
-        android:fillType="nonZero"
-        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
-        android:strokeWidth="1"
-        android:strokeColor="#00000000" />
+        android:pathData="M54,34 C37,34 24,47 24,65 C24,82 37,94 54,94 C71,94 84,82 84,65 C84,47 71,34 54,34 Z" />
+    <!-- Eyes -->
+    <path android:fillColor="#17213D" android:pathData="M40,61 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+    <path android:fillColor="#17213D" android:pathData="M61.6,61 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+    <!-- Nose and smile -->
+    <path
+        android:fillColor="#F08BB7"
+        android:pathData="M50,69 C50,66 58,66 58,69 C58,72 54,74 54,74 C54,74 50,72 50,69 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#17213D"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M54,73 L54,77 M54,77 C51,81 47,81 45,78 M54,77 C57,81 61,81 63,78" />
+    <!-- Smart-assistant sparkle -->
+    <path
+        android:fillColor="#8E83FF"
+        android:pathData="M83,27 L85,33 L91,35 L85,37 L83,43 L81,37 L75,35 L81,33 Z" />
 </vector>
