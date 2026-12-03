@@ -43,3 +43,12 @@ BUILD
 -----
 GitHub Actions: .github/workflows/android-build.yml
 Latest source changes are committed to main; use the newest successful run artifact only.
+
+
+CONSOLIDATED AUDIT (2026-12-03)
+--------------------------------
+- MainActivity's native tool-call dispatcher routes backend tool names/arguments to ToolEngine; the 5 additions above have Android-side prompt/router support.
+- OwnerVoiceVerifier.java exists but is NOT wired into MainActivity or a user-facing enrollment/verification flow. It is a low-confidence spectral similarity heuristic, not secure voice authentication; do not use it to authorize sensitive actions.
+- BunnyVoiceService / wake intent code exists, but OEM/background restrictions mean always-on wake behavior is not guaranteed on every phone. This cannot be certified by source inspection alone.
+- Native app source cannot alter the deployed Google Apps Script backend. Merge backend/BUNNY_NATIVE_TOOL_SCHEMAS.js into the live script's existing tool list and deploy a new version; preserve existing tools and the backend response envelope (type=tool_call, tool, call_id, previous_response_id, arguments).
+- No end-to-end phone runtime test has been performed in this audit; successful CI compilation/signature verification is required before declaring the APK install-ready.
