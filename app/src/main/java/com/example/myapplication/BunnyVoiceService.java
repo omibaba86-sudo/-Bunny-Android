@@ -5,6 +5,8 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.Manifest;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -40,6 +42,12 @@ public class BunnyVoiceService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // Android 14+ requires the runtime microphone permission for this foreground service.
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            stopSelf();
+            return;
+        }
 
         createNotificationChannel();
 
