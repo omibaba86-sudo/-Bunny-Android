@@ -550,9 +550,12 @@ public class MainActivity extends AppCompatActivity {
         }
         if (body.isEmpty()) return false;
 
+        // Strip quote marks for recipient parsing; keep the original text for message extraction.
+        String recipientSource = text.replace("'", "").replace("\u2018", "").replace("\u2019", "")
+                .replace("\u201c", "").replace("\u201d", "").replace("\"", "");
         java.util.regex.Matcher recipientMatch = java.util.regex.Pattern
                 .compile("(?iu)^\\s*([\\p{L}][\\p{L}\\p{M} .'-]{0,35}?)\\s+(?:ला|la|ko)\\s+(?:whatsapp|व्हॉट्सअॅप)(?:\\s+(?:वर|var))?")
-                .matcher(text);
+                .matcher(recipientSource);
         if (!recipientMatch.find()) return false;
         String recipient = recipientMatch.group(1).trim();
         recipient = recipient.replaceAll("(?iu)\\b(?:please|मला|भाऊ)\\b", "").trim();
