@@ -82,6 +82,9 @@ public class ToolEngine {
                     return composeSms(args);
 
                 case "whatsapp_message":
+                case "whatsapp":
+                case "send_whatsapp":
+                case "open_whatsapp_chat":
                     return composeWhatsApp(args);
 
                 default:
@@ -1184,6 +1187,8 @@ public class ToolEngine {
             if (number == null) return "Contacts मध्ये '" + recipient + "' सापडला नाही.";
         }
         number = number.replaceAll("[^0-9]", "");
+        // wa.me expects international format; normalize Indian local mobiles.
+        if (number.length() == 10) number = "91" + number;
         try {
             Uri uri = Uri.parse("https://wa.me/" + number)
                     .buildUpon().appendQueryParameter("text", message).build();
