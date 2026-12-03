@@ -1984,7 +1984,7 @@ public class MainActivity extends AppCompatActivity {
                 grantResults
         );
 
-        // The initial permission request groups microphone, contacts and phone permissions.
+        // Initial startup requests microphone permission only.
         if (requestCode == 5000) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
                     == PackageManager.PERMISSION_GRANTED) {
