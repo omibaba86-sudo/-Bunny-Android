@@ -505,14 +505,25 @@ public class MainActivity extends AppCompatActivity {
                 || !(lower.contains("message") || lower.contains("मेसेज")
                 || lower.contains("पाठव") || lower.contains("send"))) return false;
 
+        String body;
         java.util.regex.Matcher quoted = java.util.regex.Pattern
                 .compile("['“”‘’\\\"]([^'“”‘’\\\"]{2,500})['“”‘’\\\"]")
                 .matcher(text);
-        if (!quoted.find()) return false;
-        String body = quoted.group(1).trim();
+        if (quoted.find()) {
+            body = quoted.group(1).trim();
+        } else {
+            // Voice transcription usually omits quotation marks; support natural
+            // phrasing such as "Tanu la WhatsApp var message kar ki mi zoptoy".
+            java.util.regex.Matcher unquoted = java.util.regex.Pattern
+                    .compile("(?iu)(?:message|मेसेज)\\s+(?:कर|पाठव|send|kar|pathav)\\s*(?:की|कि|ki|that|[:,-])?\\s*(.{2,500})$")
+                    .matcher(text);
+            if (!unquoted.find()) return false;
+            body = unquoted.group(1).trim();
+        }
+        if (body.isEmpty()) return false;
 
         java.util.regex.Matcher recipientMatch = java.util.regex.Pattern
-                .compile("(?iu)^\\s*([\\p{L}][\\p{L}\\p{M} .'-]{0,35}?)\\s+(?:ला|ko)\\s+(?:(?:var|वर)\\s+)?(?:whatsapp|व्हॉट्सअॅप)")
+                .compile("(?iu)^\\s*([\\p{L}][\\p{L}\\p{M} .'-]{0,35}?)\\s+(?:ला|ko)\\s+(?:whatsapp|व्हॉट्सअॅप)(?:\\s+(?:वर|var))?")
                 .matcher(text);
         if (!recipientMatch.find()) return false;
         String recipient = recipientMatch.group(1).trim();
@@ -1758,6 +1769,10 @@ public class MainActivity extends AppCompatActivity {
                         /*
                          * AI BRAIN
                          */
+
+                        if (tryHandleDirectWhatsAppRequest(spokenText)) {
+                            return;
+                        }
 
                         askAIAndShow(
                                 spokenText
