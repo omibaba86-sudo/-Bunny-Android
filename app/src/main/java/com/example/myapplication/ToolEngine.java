@@ -673,7 +673,14 @@ public class ToolEngine {
                 )
                         != PackageManager.PERMISSION_GRANTED
         ) {
-
+            if (context instanceof android.app.Activity) {
+                androidx.core.app.ActivityCompat.requestPermissions(
+                        (android.app.Activity) context,
+                        new String[]{Manifest.permission.READ_CONTACTS},
+                        1002
+                );
+                return "Contacts permission मागितली आहे भाऊ. Permission दिल्यावर पुन्हा call सांग.";
+            }
             return "Contacts permission आवश्यक आहे.";
         }
 
