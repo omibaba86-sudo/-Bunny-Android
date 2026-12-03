@@ -5,6 +5,7 @@ import android.content.Context;
 import android.media.AudioManager;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
+import android.os.Build;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -973,26 +974,22 @@ public class ToolEngine {
                         .trim();
 
 
-        try {
-
-            Transliterator transliterator =
-                    Transliterator.getInstance(
-                            "Devanagari-Latin; Latin-ASCII"
-                    );
-
-
-            value =
-                    transliterator.transliterate(
-                            value
-                    );
-
-        } catch (Exception ignored) {
+        // Android ICU transliteration is available from API 24.
+        // Keep Unicode letters on older devices so Marathi/Hindi names still match.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                Transliterator transliterator =
+                        Transliterator.getInstance(
+                                "Devanagari-Latin; Latin-ASCII"
+                        );
+                value = transliterator.transliterate(value);
+            } catch (Exception ignored) {
+            }
         }
-
 
         return value
                 .replaceAll(
-                        "[^a-z0-9]+",
+                        "[^\\p{L}\\p{N}]+",
                         " "
                 )
                 .replaceAll(
@@ -1024,26 +1021,22 @@ public class ToolEngine {
                         .trim();
 
 
-        try {
-
-            Transliterator transliterator =
-                    Transliterator.getInstance(
-                            "Devanagari-Latin; Latin-ASCII"
-                    );
-
-
-            value =
-                    transliterator.transliterate(
-                            value
-                    );
-
-        } catch (Exception ignored) {
+        // Android ICU transliteration is available from API 24.
+        // Keep Unicode letters on older devices so Marathi/Hindi names still match.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                Transliterator transliterator =
+                        Transliterator.getInstance(
+                                "Devanagari-Latin; Latin-ASCII"
+                        );
+                value = transliterator.transliterate(value);
+            } catch (Exception ignored) {
+            }
         }
-
 
         return value
                 .replaceAll(
-                        "[^a-z0-9]+",
+                        "[^\\p{L}\\p{N}]+",
                         " "
                 )
                 .replaceAll(
