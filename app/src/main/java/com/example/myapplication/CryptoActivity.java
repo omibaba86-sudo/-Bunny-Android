@@ -209,7 +209,7 @@ public class CryptoActivity extends AppCompatActivity {
                 {"ICICIBANK.NS", "ICICI BANK"}, {"SBIN.NS", "SBI"}
         };
         for (String[] item : watch) {
-            TextView card = panelText(item[1] + " • " + item[0] + "\\nFetching latest provider quote…");
+            TextView card = panelText(item[1] + " • " + item[0] + "\nFetching latest provider quote…");
             coinList.addView(card);
             loadEquityQuote(item[0], item[1], card);
         }
@@ -251,11 +251,11 @@ public class CryptoActivity extends AppCompatActivity {
                 if (price <= 0) throw new Exception("Empty price");
                 final double p=price, prev=previous;
                 final String currency=meta==null?"INR":meta.optString("currency","INR");
-                runOnUiThread(() -> card.setText(label + " • " + ticker + "\\n" + currency + " " + priceFormat.format(p)
-                        + (prev>0?"\\nChange vs previous close: "+String.format(Locale.US,"%.2f%%",(p-prev)*100.0/prev):"")
-                        + "\\nYahoo Finance • latest provider quote (may be delayed/market closed)"));
+                runOnUiThread(() -> card.setText(label + " • " + ticker + "\n" + currency + " " + priceFormat.format(p)
+                        + (prev>0?"\nChange vs previous close: "+String.format(Locale.US,"%.2f%%",(p-prev)*100.0/prev):"")
+                        + "\nYahoo Finance • latest provider quote (may be delayed/market closed)"));
             } catch (Exception e) {
-                runOnUiThread(() -> card.setText(label + " • " + ticker + "\\nQuote unavailable: " + e.getMessage()));
+                runOnUiThread(() -> card.setText(label + " • " + ticker + "\nQuote unavailable: " + e.getMessage()));
             } finally { if (connection != null) connection.disconnect(); }
         });
     }
