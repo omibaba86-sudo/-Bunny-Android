@@ -24,6 +24,7 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -824,7 +825,7 @@ public class MainActivity extends AppCompatActivity {
                  */
 
                 JSONObject response =
-                        postToBackend(
+                        postToBackendWithRetry(
                                 request
                         );
 
@@ -1279,6 +1280,28 @@ public class MainActivity extends AppCompatActivity {
      * BACKEND HTTP POST
      * =====================================================
      */
+
+    // Retry once for transient network/connection failures; do not retry HTTP or JSON contract errors.
+    private JSONObject postToBackendWithRetry(JSONObject request) throws Exception {
+        IOException lastNetworkError = null;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            try {
+                return postToBackend(request);
+            } catch (IOException e) {
+                lastNetworkError = e;
+                if (attempt == 0) {
+                    try { Thread.sleep(900L); }
+                    catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        throw new IOException("Backend retry interrupted.", interrupted);
+                    }
+                }
+            }
+        }
+        throw new IOException("Backend connection failed after one automatic retry: "
+                + (lastNetworkError == null ? "unknown network error" : lastNetworkError.getMessage()),
+                lastNetworkError);
+    }
 
     private JSONObject postToBackend(
             JSONObject request
