@@ -153,6 +153,7 @@ public class MainActivity extends AppCompatActivity {
         creatorModeButton = findViewById(R.id.creatorModeButton);
         cryptoDashboardButton = findViewById(R.id.cryptoDashboardButton);
         cryptoDashboardButton.setOnClickListener(v -> startActivity(new Intent(this, CryptoActivity.class)));
+        findViewById(R.id.reelStudioButton).setOnClickListener(v -> startActivity(new Intent(this, ReelMakerActivity.class)));
         modeStatusText = findViewById(R.id.modeStatusText);
 
         autoModeButton.setOnClickListener(v -> selectExpertMode("AUTO"));
