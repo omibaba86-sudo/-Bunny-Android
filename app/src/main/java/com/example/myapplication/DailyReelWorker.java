@@ -81,7 +81,7 @@ public class DailyReelWorker extends Worker {
             if (!isHttpsUrl(videoUrl)) {
                 String error = json.optString("error", "Missing HTTPS video_url");
                 Log.e(TAG, "Backend response invalid: " + error);
-                return Result.retry();
+                return Result.failure();
             }
 
             saveMp4(videoUrl);
