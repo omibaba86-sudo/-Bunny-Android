@@ -453,7 +453,7 @@ public class MainActivity extends AppCompatActivity {
          * EMPTY
          */
 
-        if (message.isEmpty()) {
+        if (tryHandleMemoryCommand(message)) return;\n\n        if (message.isEmpty()) {
 
             responseText.setText(
                     "काय विचारायचं आहे ते बोला 🙂"
@@ -497,6 +497,36 @@ public class MainActivity extends AppCompatActivity {
         }
 
         askAIAndShow(message);
+    }
+
+    // Explicit user-controlled long-term memory commands.
+    private boolean tryHandleMemoryCommand(String message) {
+        if (message == null) return false;
+        String q = message.trim().toLowerCase(Locale.ROOT);
+        if ((q.contains("forget") || q.contains("delete") || q.contains("clear") || q.contains("पुस"))
+                && (q.contains("memory") || q.contains("memories") || q.contains("स्मृती") || q.contains("आठवण"))) {
+            ChatMemory.clearFacts(this);
+            responseText.setText("Bunny ची saved long-term memories साफ केल्या. Chat history वेगळी आहे.");
+            speak("Saved memories साफ केल्या");
+            return true;
+        }
+        if (q.contains("show memories") || q.contains("list memories") || q.contains("saved memories") || q.contains("स्मृती दाखव")) {
+            String result = ChatMemory.listFacts(this);
+            responseText.setText(result); speak(result); return true;
+        }
+        boolean save = q.startsWith("remember ") || q.startsWith("please remember ")
+                || q.contains("lakshat thev") || q.contains("लक्षात ठेव");
+        if (!save) return false;
+        String fact = message.replaceFirst("(?iu)^\\s*(?:please\\s+)?remember\\s+", "")
+                .replaceFirst("(?iu)\\s*(?:lakshat thev|लक्षात ठेव)\\s*[.!?]*$", "").trim();
+        if (fact.isEmpty() || fact.equalsIgnoreCase(message)) {
+            fact = message.replaceAll("(?iu)\\b(?:please\\s+)?remember\\b", "")
+                    .replaceAll("(?iu)lakshat thev", "").replace("लक्षात ठेव", "").trim();
+        }
+        boolean saved = ChatMemory.remember(this, fact);
+        String result = saved ? "ठीक भाऊ ❤️ हे Bunny च्या on-device long-term memory मध्ये save केलं. 'show memories' ने पाहू शकतोस; 'forget memories' ने पुसता येईल."
+                : "Memory save झाली नाही. कृपया 2 ते 300 characters मधला स्पष्ट fact सांग.";
+        responseText.setText(result); speak(result); return true;
     }
 
     // Handle simple diagnostics locally so these commands work even when the AI/backend is unavailable.
