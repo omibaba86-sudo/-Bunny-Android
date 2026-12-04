@@ -535,6 +535,15 @@ public class MainActivity extends AppCompatActivity {
     private boolean tryHandleLocalCommand(String text) {
         if (text == null || toolEngine == null) return false;
         String q = text.toLowerCase(Locale.ROOT).trim();
+        if (q.matches("(?s).*(export chat|share chat|export conversation|chat export|संभाषण export|chat share).*")) {
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("text/plain");
+            share.putExtra(Intent.EXTRA_SUBJECT, "Bunny Chat Export");
+            share.putExtra(Intent.EXTRA_TEXT, ChatMemory.exportHistory(this));
+            startActivity(Intent.createChooser(share, "Bunny chat share करा"));
+            return true;
+        }
+        if (toolEngine == null) return false;
         String tool = null;
         // Flexible Marathi/Hinglish intent matching for common phone diagnostics.
         boolean asksStatus = q.matches("(?s).*(status|स्थिती|माहिती|किती|check|तपास|काय आहे|how much|available|free|connected|जोडले).*");
