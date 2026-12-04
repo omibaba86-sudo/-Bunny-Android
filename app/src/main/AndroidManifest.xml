@@ -64,8 +64,7 @@
         android:theme="@style/AppTheme">
 
 
-        <activity
-            android:name=".CryptoActivity"
+        <activity android:name=".ReelMakerActivity" android:exported="false" />\n\n        <activity\n            android:name=".CryptoActivity"
             android:exported="false" />
 
         <activity
