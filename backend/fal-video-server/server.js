@@ -74,7 +74,7 @@ async function generate(topic, style) {
   throw e;
 }
 const server = http.createServer(async (req, res) => {
-  if (req.method === "GET" && req.url === "/health") return json(res, 200, { ok: true, provider: "fal.ai", model: MODEL });
+  if (req.method === "GET" && (req.url === "/" || req.url === "/health")) return json(res, 200, { ok: true, service: "Bunny-AI fal video backend", provider: "fal.ai", model: MODEL, health: "/health", generate: "POST /generate-daily-reel" });
   if (req.method !== "POST" || req.url !== "/generate-daily-reel") return json(res, 404, { error: "Not found" });
   if (!FAL_KEY || !BUNNY_API_TOKEN) return json(res, 503, { error: "Server secrets are not configured" });
   if (!auth(req)) return json(res, 401, { error: "Unauthorized" });
