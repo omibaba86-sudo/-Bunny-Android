@@ -162,4 +162,5 @@ dependencies {
     implementation("com.google.android.material:material:1.9.0")
     implementation("androidx.startup:startup-runtime:1.1.1")
     implementation("androidx.interpolator:interpolator:1.0.0")
+    implementation("androidx.work:work-runtime:2.10.1")
 }
