@@ -1,0 +1,8 @@
+{
+  "name": "bunny-fal-video-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server-side fal.ai text-to-video bridge for Bunny Android",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" }
+}
