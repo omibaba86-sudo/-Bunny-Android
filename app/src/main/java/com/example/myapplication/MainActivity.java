@@ -453,7 +453,9 @@ public class MainActivity extends AppCompatActivity {
          * EMPTY
          */
 
-        if (tryHandleMemoryCommand(message)) return;\n\n        if (message.isEmpty()) {
+        if (tryHandleMemoryCommand(message)) return;
+
+        if (message.isEmpty()) {
 
             responseText.setText(
                     "काय विचारायचं आहे ते बोला 🙂"
