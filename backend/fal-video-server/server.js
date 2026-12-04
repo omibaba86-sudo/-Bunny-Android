@@ -1,0 +1,98 @@
+const http = require("node:http");
+
+const PORT = Number(process.env.PORT || 3000);
+const FAL_KEY = process.env.FAL_KEY || "";
+const BUNNY_API_TOKEN = process.env.BUNNY_API_TOKEN || "";
+const MODEL = "minimax/h3-max/text-to-video";
+const QUEUE = "https://queue.fal.run";
+const MAX_WAIT_MS = 270000;
+const POLL_MS = 4000;
+const PRICE_NOTE = "6-second 480P clip; fal pricing varies by model/account.";
+
+function json(res, status, body) {
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+  res.end(JSON.stringify(body));
+}
+function auth(req) {
+  const supplied = req.headers["x-bunny-token"] || "";
+  return BUNNY_API_TOKEN.length >= 24 && supplied.length === BUNNY_API_TOKEN.length &&
+    require("crypto").timingSafeEqual(Buffer.from(supplied), Buffer.from(BUNNY_API_TOKEN));
+}
+function makePrompt(topic, style) {
+  return [
+    "Create a polished vertical 9:16 cinematic social-media reel, exactly 6 seconds.",
+    "Topic: " + topic + ".",
+    "Style: " + style + ".",
+    "Show a coherent visual moment with expressive camera movement, realistic lighting, detailed visuals and clean composition.",
+    "Audio: natural-sounding spoken Marathi voiceover relevant to the topic, with subtle suitable background music; no English speech.",
+    "Do not add logos, watermarks, subtitles with misspelled text, or UI elements."
+  ].join(" ");
+}
+async function falFetch(url, options = {}) {
+  return fetch(url, {
+    ...options,
+    headers: { "Authorization": "Key " + FAL_KEY, "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+}
+async function generate(topic, style) {
+  const submit = await falFetch(QUEUE + "/" + MODEL, {
+    method: "POST",
+    body: JSON.stringify({
+      prompt: makePrompt(topic, style),
+      aspect_ratio: "9:16",
+      resolution: "480P",
+      duration: 6,
+      prompt_expansion_mode: "balanced"
+    })
+  });
+  const submitted = await submit.json().catch(() => ({}));
+  if (!submit.ok) {
+    const e = new Error(submitted.detail || submitted.message || "fal submit failed");
+    e.status = submit.status === 429 ? 429 : 502;
+    throw e;
+  }
+  const id = submitted.request_id;
+  if (!id) throw new Error("fal did not return request_id");
+
+  const started = Date.now();
+  while (Date.now() - started < MAX_WAIT_MS) {
+    await new Promise(resolve => setTimeout(resolve, POLL_MS));
+    const statusRes = await falFetch(QUEUE + "/" + MODEL + "/requests/" + encodeURIComponent(id) + "/status", { method: "GET", headers: { "Content-Type": undefined } });
+    const status = await statusRes.json().catch(() => ({}));
+    if (!statusRes.ok) throw new Error(status.detail || "fal status check failed");
+    if (status.status === "FAILED") throw new Error("fal video generation failed");
+    if (status.status === "COMPLETED") {
+      const resultRes = await falFetch(QUEUE + "/" + MODEL + "/requests/" + encodeURIComponent(id), { method: "GET", headers: { "Content-Type": undefined } });
+      const result = await resultRes.json().catch(() => ({}));
+      if (!resultRes.ok) throw new Error("fal result fetch failed");
+      const videoUrl = result.video && result.video.url;
+      if (!videoUrl || !videoUrl.startsWith("https://")) throw new Error("fal result has no HTTPS video URL");
+      return { video_url: videoUrl, request_id: id, duration_seconds: 6, resolution: "480P", cost_note: PRICE_NOTE };
+    }
+  }
+  const e = new Error("Video generation is still queued; retry after a short wait.");
+  e.status = 504;
+  throw e;
+}
+const server = http.createServer(async (req, res) => {
+  if (req.method === "GET" && req.url === "/health") return json(res, 200, { ok: true, provider: "fal.ai", model: MODEL });
+  if (req.method !== "POST" || req.url !== "/generate-daily-reel") return json(res, 404, { error: "Not found" });
+  if (!FAL_KEY || !BUNNY_API_TOKEN) return json(res, 503, { error: "Server secrets are not configured" });
+  if (!auth(req)) return json(res, 401, { error: "Unauthorized" });
+  let raw = "";
+  req.on("data", chunk => { raw += chunk; if (raw.length > 12000) req.destroy(); });
+  req.on("end", async () => {
+    try {
+      const body = JSON.parse(raw || "{}");
+      const topic = String(body.topic || "").trim().slice(0, 500);
+      if (topic.length < 3) return json(res, 400, { error: "Topic must contain at least 3 characters" });
+      const style = String(body.style || "emotional cinematic").slice(0, 100);
+      const result = await generate(topic, style);
+      return json(res, 200, result);
+    } catch (e) {
+      console.error("reel generation error:", e.message);
+      return json(res, e.status || 502, { error: e.message || "Generation failed" });
+    }
+  });
+});
+server.listen(PORT, "0.0.0.0", () => console.log("Bunny fal backend listening on " + PORT));
