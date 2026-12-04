@@ -29,10 +29,9 @@ function makePrompt(topic, style) {
   ].join(" ");
 }
 async function falFetch(url, options = {}) {
-  return fetch(url, {
-    ...options,
-    headers: { "Authorization": "Key " + FAL_KEY, "Content-Type": "application/json", ...(options.headers || {}) }
-  });
+  const headers = { "Authorization": "Key " + FAL_KEY, ...(options.headers || {}) };
+  if (options.method !== "GET") headers["Content-Type"] = "application/json";
+  return fetch(url, { ...options, headers });
 }
 async function generate(topic, style) {
   const submit = await falFetch(QUEUE + "/" + MODEL, {
