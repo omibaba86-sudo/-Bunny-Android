@@ -1044,12 +1044,25 @@ public class MainActivity extends AppCompatActivity {
         speak("Bunny multi-step task सुरू करत आहे");
         new Thread(() -> {
             JSONArray results = new JSONArray();
+            boolean haltedAfterFailure = false;
+            String haltReason = "";
             for (int i = 0; i < safeSteps.length(); i++) {
                 JSONObject step = safeSteps.optJSONObject(i);
                 JSONObject item = new JSONObject();
+                if (haltedAfterFailure) {
+                    try {
+                        item.put("step", i + 1);
+                        item.put("status", "skipped_after_previous_failure");
+                        item.put("result", "Not executed to prevent cascading actions. Previous step failed: " + haltReason);
+                    } catch (Exception ignored) {}
+                    results.put(item);
+                    continue;
+                }
                 if (step == null) {
                     try { item.put("step", i + 1); item.put("status", "invalid"); item.put("result", "Step object missing"); } catch (Exception ignored) {}
                     results.put(item);
+                    haltedAfterFailure = true;
+                    haltReason = "Planner supplied a missing step object";
                     continue;
                 }
                 String tool = step.optString("tool", step.optString("name", ""));
@@ -1063,14 +1076,23 @@ public class MainActivity extends AppCompatActivity {
                 } catch (Exception e) {
                     outcome = "Execution exception: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
                 }
+                boolean failed = outcome == null || outcome.startsWith("Action execute")
+                        || outcome.startsWith("हा action Bunny मध्ये अजून उपलब्ध नाही")
+                        || outcome.startsWith("Action execute करता आला नाही")
+                        || outcome.startsWith("Execution exception:")
+                        || outcome.startsWith("Rejected:");
                 try {
                     item.put("step", i + 1);
                     item.put("tool", tool);
                     item.put("arguments", args);
-                    item.put("result", outcome);
-                    item.put("status", outcome != null && (outcome.startsWith("Action execute") || outcome.startsWith("हा action")) ? "error_or_unsupported" : "completed");
+                    item.put("result", outcome == null ? "No result returned" : outcome);
+                    item.put("status", failed ? "failed" : "completed");
                     results.put(item);
                 } catch (Exception ignored) {}
+                if (failed) {
+                    haltedAfterFailure = true;
+                    haltReason = outcome == null ? "Tool returned null" : outcome;
+                }
             }
             String combined = "Ordered native tool batch results (JSON): " + results.toString();
             mainHandler.post(() -> sendToolResultToAI(callId, previousResponseId, combined));
