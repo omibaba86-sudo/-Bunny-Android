@@ -43,9 +43,17 @@ public final class ChatMemory {
             }
             final String q = normalize(query);
             java.util.Collections.sort(ranked, (a, b) -> Integer.compare(scoreFact(b, q), scoreFact(a, q)));
+            // For a focused question, omit unrelated facts instead of flooding the model
+            // with every saved memory. If nothing matches, retain only a small fallback set.
+            int relevantCount = 0;
+            if (!q.isEmpty()) {
+                for (String fact : ranked) if (scoreFact(fact, q) > 0) relevantCount++;
+            }
+            int maxFacts = q.isEmpty() ? 18 : (relevantCount > 0 ? 8 : 5);
             int factCount = 0;
             for (String fact : ranked) {
-                if (factCount >= 18 || memory.length() + fact.length() > 4500) break;
+                if (!q.isEmpty() && relevantCount > 0 && scoreFact(fact, q) == 0) continue;
+                if (factCount >= maxFacts || memory.length() + fact.length() > 4500) break;
                 memory.append("- ").append(fact).append("\n");
                 factCount++;
             }
@@ -85,11 +93,37 @@ public final class ChatMemory {
     private static int scoreFact(String fact, String normalizedQuery) {
         if (normalizedQuery == null || normalizedQuery.isEmpty()) return 0;
         String normalizedFact = normalize(fact);
+        if (normalizedFact.isEmpty()) return 0;
+
+        // Ignore conversational filler so meaningful names, topics and preferences
+        // carry more weight in English, Marathi and Romanized Marathi queries.
+        java.util.HashSet<String> stop = new java.util.HashSet<>(java.util.Arrays.asList(
+                "the", "and", "for", "with", "that", "this", "what", "when", "where",
+                "who", "how", "about", "please", "tell", "show", "bunny", "mala",
+                "majha", "majhi", "majhe", "mala", "sang", "kay", "kasa", "kashi",
+                "aahe", "ahe", "kar", "kru", "karaycha", "mhanje", "हो", "आहे",
+                "मला", "माझा", "माझी", "माझे", "काय", "कसा", "कशी", "सांग", "बद्दल"
+        ));
         java.util.HashSet<String> terms = new java.util.HashSet<>();
-        for (String token : normalizedQuery.split("\\s+")) if (token.length() >= 3) terms.add(token);
+        for (String token : normalizedQuery.split("\\s+")) {
+            if (token.length() >= 3 && !stop.contains(token)) terms.add(token);
+        }
+        if (terms.isEmpty()) return 0;
+
+        int matched = 0;
         int score = 0;
-        for (String token : terms) if (normalizedFact.contains(token)) score += 3;
-        if (!normalizedFact.isEmpty() && normalizedQuery.contains(normalizedFact)) score += 20;
+        for (String token : terms) {
+            if (normalizedFact.contains(token)) {
+                matched++;
+                score += token.length() >= 6 ? 4 : 3;
+            }
+        }
+        if (matched == 0) return 0;
+        // Reward facts that cover more of the user's meaningful query, not just one word.
+        score += (matched * 6) / terms.size();
+        if (normalizedFact.equals(normalizedQuery)
+                || normalizedQuery.contains(normalizedFact)
+                || normalizedFact.contains(normalizedQuery)) score += 20;
         return score;
     }
 
