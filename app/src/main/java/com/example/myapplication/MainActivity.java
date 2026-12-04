@@ -622,16 +622,42 @@ public class MainActivity extends AppCompatActivity {
             result = "Bunny ची response preferences default वर reset केली.";
         } else if (q.matches("(?s).*(show|view|check).*(response )?(preferences|style).*")
                 || q.matches("(?s).*(response preferences|माझी उत्तर शैली).*")) {
-            result = "Bunny Adaptive Preferences\nLanguage: " + prefs.getString("language", "Marathi-first")
-                    + "\nLength: " + prefs.getString("length", "Balanced")
-                    + "\nPositive feedback: " + prefs.getInt("positive", 0)
-                    + "\nNeeds-improvement feedback: " + prefs.getInt("negative", 0);
+            result = "Bunny Adaptive Preferences"
+                    + "\\nLanguage: " + prefs.getString("language", "Marathi-first")
+                    + "\\nLength: " + prefs.getString("length", "Balanced")
+                    + "\\nTone: " + prefs.getString("tone", "Friendly")
+                    + "\\nFormat: " + prefs.getString("format", "Natural")
+                    + "\\nExamples: " + (prefs.getBoolean("examples", false) ? "On" : "As needed")
+                    + "\\nEmojis: " + (prefs.getBoolean("emojis", true) ? "On" : "Off")
+                    + "\\nPositive feedback: " + prefs.getInt("positive", 0)
+                    + "\\nNeeds-improvement feedback: " + prefs.getInt("negative", 0);
         } else if (q.matches("(?s).*(short answers|be concise|keep it short|थोडक्यात|लहान उत्तर).*")) {
             prefs.edit().putString("length", "Concise").apply();
             result = "ठीक भाऊ. पुढे उत्तरं concise आणि मुद्देसूद ठेवेन.";
         } else if (q.matches("(?s).*(detailed answers|more detail|explain in detail|सविस्तर).*")) {
             prefs.edit().putString("length", "Detailed").apply();
             result = "ठीक भाऊ. पुढे आवश्यक तेव्हा सविस्तर explanation आणि steps देईन.";
+        } else if (q.matches("(?s).*(professional tone|formal tone|professional style).*")) {
+            prefs.edit().putString("tone", "Professional").apply();
+            result = "Professional tone save केला. पुढची उत्तरं अधिक औपचारिक आणि स्पष्ट ठेवेन.";
+        } else if (q.matches("(?s).*(friendly tone|casual tone|friendly style).*")) {
+            prefs.edit().putString("tone", "Friendly").apply();
+            result = "Friendly tone पुन्हा सुरू केला भाऊ.";
+        } else if (q.matches("(?s).*(step by step|steps madhe|टप्प्याटप्प्याने|क्रमाने सांग).*")) {
+            prefs.edit().putString("format", "Step-by-step").apply();
+            result = "ठीक भाऊ. पुढे शक्य तिथे उत्तरं step-by-step देईन.";
+        } else if (q.matches("(?s).*(natural format|normal format|paragraph format).*")) {
+            prefs.edit().putString("format", "Natural").apply();
+            result = "Natural answer format save केला.";
+        } else if (q.matches("(?s).*(include examples|with examples|उदाहरणांसह).*")) {
+            prefs.edit().putBoolean("examples", true).apply();
+            result = "ठीक भाऊ. योग्य ठिकाणी उदाहरणं देईन.";
+        } else if (q.matches("(?s).*(no emojis|without emojis|emoji बंद|इमोजी नको).*")) {
+            prefs.edit().putBoolean("emojis", false).apply();
+            result = "ठीक आहे. पुढे emojis टाळेन.";
+        } else if (q.matches("(?s).*(use emojis|with emojis|emoji चालतील|इमोजी वापर).*")) {
+            prefs.edit().putBoolean("emojis", true).apply();
+            result = "ठीक भाऊ. गरजेनुसार emojis वापरेन.";
         } else if (q.matches("(?s).*(speak|reply|answer).*(english)|.*(reply in english|english madhe).*")) {
             prefs.edit().putString("language", "English").apply();
             result = "Got it. I'll prefer English responses until you change this.";
@@ -640,12 +666,12 @@ public class MainActivity extends AppCompatActivity {
             result = "ठीक भाऊ. पुढे मराठीला प्राधान्य देईन.";
         } else if (q.matches("(?s).*(good answer|helpful answer|छान उत्तर|मस्त उत्तर).*")) {
             int count = prefs.getInt("positive", 0) + 1;
-            prefs.edit().putInt("positive", count).apply();
-            result = "Feedback save केला भाऊ ❤️ पुढच्या उत्तरांमध्ये हा signal लक्षात ठेवेन.";
+            prefs.edit().putInt("positive", count).putString("last_feedback", "positive").apply();
+            result = "Feedback save केला भाऊ ❤️ पुढच्या उत्तरांमध्ये उपयुक्त शैली कायम ठेवण्याचा प्रयत्न करेन.";
         } else if (q.matches("(?s).*(bad answer|not helpful|wrong style|उत्तर आवडलं नाही|चुकीचं उत्तर).*")) {
             int count = prefs.getInt("negative", 0) + 1;
-            prefs.edit().putInt("negative", count).apply();
-            result = "Feedback save केला. पुढे अधिक स्पष्ट, थेट आणि गरजेनुसार उत्तर देण्याचा प्रयत्न करेन.";
+            prefs.edit().putInt("negative", count).putString("last_feedback", "improve").apply();
+            result = "Feedback save केला. पुढच्या उत्तरात अधिक स्पष्टता, थेट मुद्दे आणि आवश्यक उदाहरणांना प्राधान्य देईन.";
         }
         if (result == null) return false;
         responseText.setText(result);
@@ -657,12 +683,30 @@ public class MainActivity extends AppCompatActivity {
         android.content.SharedPreferences prefs = getSharedPreferences("bunny_adaptive", MODE_PRIVATE);
         String language = prefs.getString("language", "Marathi-first");
         String length = prefs.getString("length", "Balanced");
+        String tone = prefs.getString("tone", "Friendly");
+        String format = prefs.getString("format", "Natural");
+        boolean examples = prefs.getBoolean("examples", false);
+        boolean emojis = prefs.getBoolean("emojis", true);
+        String feedback = prefs.getString("last_feedback", "none");
         int positive = prefs.getInt("positive", 0);
         int negative = prefs.getInt("negative", 0);
-        return "\n\nBUNNY ADAPTIVE RESPONSE PROFILE (on-device user settings): preferred language="
-                + language + "; response length=" + length + "; positive feedback count=" + positive
-                + "; improvement feedback count=" + negative
-                + ". Follow explicit language and length preferences. Treat feedback counts only as weak style signals, not facts about the current answer. Never claim model training or permanent learning.";
+        StringBuilder guidance = new StringBuilder(
+                "\\n\\nBUNNY ADAPTIVE RESPONSE PROFILE (on-device user settings): preferred language=")
+                .append(language).append("; response length=").append(length)
+                .append("; tone=").append(tone).append("; format=").append(format)
+                .append("; include examples=").append(examples ? "yes when relevant" : "only when useful")
+                .append("; emojis=").append(emojis ? "allowed sparingly" : "avoid")
+                .append("; last feedback=").append(feedback)
+                .append("; positive feedback count=").append(positive)
+                .append("; improvement feedback count=").append(negative)
+                .append(". Follow these preferences unless the user explicitly asks otherwise. ");
+        if ("improve".equals(feedback)) {
+            guidance.append("Recent feedback asked for improvement: be especially clear, answer the exact question first, avoid filler, and add a practical example or steps when they help. ");
+        } else if ("positive".equals(feedback)) {
+            guidance.append("Recent feedback was positive: preserve the useful structure and clarity of prior answers without assuming every future topic is the same. ");
+        }
+        guidance.append("Feedback counts are weak style signals, not evidence that a factual answer is correct. Never claim model training or permanent learning.");
+        return guidance.toString();
     }
 
     // Handle simple diagnostics locally so these commands work even when the AI/backend is unavailable.
