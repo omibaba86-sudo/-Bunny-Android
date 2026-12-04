@@ -71,6 +71,9 @@ public class ToolEngine {
                 case "open_app":
                     return openApp(args);
 
+                case "open_app_settings":
+                    return openAppSettings(args);
+
                 case "set_alarm":
                     return setAlarm(args);
 
@@ -233,6 +236,22 @@ public class ToolEngine {
         } catch (Exception e) {
             return "Market quote fetch अपयशी: " + safeMessage(e);
         } finally { if (connection != null) connection.disconnect(); }
+    }
+
+    private String openAppSettings(JSONObject args) {
+        String packageName = args.optString("package_name", "").trim();
+        if (packageName.isEmpty() || !packageName.matches("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) {
+            return "App settings साठी valid package_name द्या (उदा. com.whatsapp).";
+        }
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + packageName));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return packageName + " ची Android App Settings उघडत आहे; बदल तुम्ही review करून करा.";
+        } catch (Exception e) {
+            return "App Settings उघडता आली नाही: " + safeMessage(e);
+        }
     }
 
     private String getCurrentDateTime() {
