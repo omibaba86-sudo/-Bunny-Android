@@ -502,17 +502,20 @@ public class MainActivity extends AppCompatActivity {
         if (text == null || toolEngine == null) return false;
         String q = text.toLowerCase(Locale.ROOT).trim();
         String tool = null;
-        if (q.matches(".*(battery|बॅटरी|बैटरी).*(status|किती|स्थिती|check|तपास).*")
-                || q.matches("(battery|बॅटरी|बैटरी)( status| किती| check)?")) {
+        // Flexible Marathi/Hinglish intent matching for common phone diagnostics.
+        boolean asksStatus = q.matches("(?s).*(status|स्थिती|माहिती|किती|check|तपास|काय आहे|how much|available|free|connected|जोडले).*");
+        if ((q.matches("(?s).*(battery|charge|charging|power|बॅटरी|बैटरी|चार्ज).*")
+                && (asksStatus || q.matches("(?s).*(battery|बॅटरी|बैटरी)\\s*")))
+                || q.matches("(?s).*(battery status|battery level|फोनची बॅटरी|चार्ज किती).*")) {
             tool = "get_battery";
-        } else if (q.matches(".*(device|फोन|मोबाइल|mobile).*(status|diagnostic|diagnostics|माहिती|स्थिती).*")
-                || q.matches("(device status|फोनची माहिती|मोबाइलची माहिती)")) {
+        } else if (q.matches("(?s).*(device status|phone info|फोनची माहिती|मोबाइलची माहिती|device diagnostics).*")
+                || (q.matches("(?s).*(device|फोन|मोबाइल|mobile).*") && asksStatus)) {
             tool = "get_device_status";
-        } else if (q.matches(".*(storage|space|जागा|स्टोरेज).*(status|available|माहिती|किती|check).*")
-                || q.matches("(storage status|फोनमध्ये किती जागा आहे)")) {
+        } else if (q.matches("(?s).*(storage|space|memory|जागा|स्टोरेज|मेमरी).*")
+                && (asksStatus || q.matches("(?s).*(storage status|फोनमध्ये किती जागा).*"))) {
             tool = "get_storage_status";
-        } else if (q.matches(".*(network|internet|नेटवर्क|इंटरनेट).*(status|connected|जोडले|माहिती|check).*")
-                || q.matches("(network status|internet status|नेटवर्क स्थिती)")) {
+        } else if (q.matches("(?s).*(network|internet|wifi|wi-fi|नेटवर्क|इंटरनेट).*")
+                && (asksStatus || q.matches("(?s).*(network status|internet status|wifi status|नेटवर्क स्थिती).*"))) {
             tool = "get_network_status";
         }
         if (tool == null) return false;
