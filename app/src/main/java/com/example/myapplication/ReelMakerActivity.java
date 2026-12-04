@@ -51,6 +51,7 @@ public class ReelMakerActivity extends Activity {
         button("🚀 विषयावरून AI Reel तयार करा",root).setOnClickListener(v->generateTopicReel());
         button("🖼️ फोटो निवडा (1–10)",root).setOnClickListener(v->pickImages());
         button("🎞️ निवडलेल्या फोटोंपासून MP4 बनवा",root).setOnClickListener(v->renderLocalReel());
+        button("🆓 Topic Text Reel (Free MP4)",root).setOnClickListener(v->renderTextReel());
         button("HTTPS AI Reel Backend सेट करा (optional)",root).setOnClickListener(v->configureEndpoint());
         button("AI Backend Reel Generate करा",root).setOnClickListener(v->generateTopicReel());
         button("दररोज Auto-Reel सुरू करा",root).setOnClickListener(v->startDaily());
@@ -122,6 +123,29 @@ public class ReelMakerActivity extends Activity {
         }).setNegativeButton("Cancel",null).show();
     }
     private void generateTopicReel(){String topic=topicInput==null?"":topicInput.getText().toString().trim();if(topic.length()<3){Toast.makeText(this,"Reel चा विषय किमान 3 अक्षरांत लिही.",Toast.LENGTH_LONG).show();return;}if(!endpointConfigured()){configureEndpoint();Toast.makeText(this,"AI Reel साठी compatible HTTPS video backend आवश्यक.",Toast.LENGTH_LONG).show();return;}androidx.work.Data input=new androidx.work.Data.Builder().putString("topic",topic).putString("language","mr").putString("style","emotional cinematic").putInt("duration_seconds",6).putString("aspect_ratio","9:16").build();OneTimeWorkRequest req=new OneTimeWorkRequest.Builder(DailyReelWorker.class).setInputData(input).setConstraints(networkConstraints()).build();WorkManager.getInstance(this).enqueueUniqueWork("bunny_daily_reel_now",androidx.work.ExistingWorkPolicy.REPLACE,req);status.setText("AI Reel request queued for topic:\n"+topic+"\nBackend script/scenes/voice/video तयार करत आहे…");Toast.makeText(this,"Topic-based AI Reel request पाठवली.",Toast.LENGTH_LONG).show();updateStatus();}
+
+    // Offline/free creator: renders a vertical animated text-card reel without API or credits.
+    private void renderTextReel(){
+        if(rendering)return;
+        String topic=topicInput==null?"":topicInput.getText().toString().trim();
+        if(topic.length()<3){Toast.makeText(this,"Reel topic किमान 3 अक्षरांत लिही.",Toast.LENGTH_LONG).show();return;}
+        rendering=true;status.setText("Free text reel render होत आहे… app foreground मध्ये ठेवा.");
+        new Thread(()->{String result;try{
+            File dir=new File(getExternalFilesDir(Environment.DIRECTORY_MOVIES),"Bunny");if(!dir.exists()&&!dir.mkdirs())throw new Exception("Output folder create failed");
+            File out=new File(dir,"BunnyFreeReel_"+System.currentTimeMillis()+".mp4");renderTextCard(out,topic);
+            result="✅ FREE MP4 तयार!\\n"+out.getAbsolutePath()+"\\n10-sec 720x1280 animated topic card; no API/credits, silent.";
+        }catch(Exception e){result="❌ Free render failed: "+e.getClass().getSimpleName()+" — "+e.getMessage();}
+        final String msg=result;runOnUiThread(()->{rendering=false;status.setText(msg);Toast.makeText(this,msg.startsWith("✅")?"Free MP4 तयार":"Render failed",Toast.LENGTH_LONG).show();});}).start();
+    }
+    private void renderTextCard(File output,String topic)throws Exception{
+        final int W=720,H=1280,FPS=24,FRAMES=240;MediaRecorder mr=new MediaRecorder();
+        mr.setVideoSource(MediaRecorder.VideoSource.SURFACE);mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);mr.setVideoEncoder(MediaRecorder.VideoEncoder.H264);mr.setVideoSize(W,H);mr.setVideoFrameRate(FPS);mr.setVideoEncodingBitRate(3000000);mr.setOutputFile(output.getAbsolutePath());mr.prepare();Surface surface=mr.getSurface();mr.start();boolean stopped=false;
+        try{Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(0xFFFFFFFF);p.setTextSize(48);p.setTypeface(android.graphics.Typeface.create("sans-serif-medium",1));Paint small=new Paint(Paint.ANTI_ALIAS_FLAG);small.setColor(0xFFFFC5DA);small.setTextSize(28);small.setTypeface(android.graphics.Typeface.create("sans-serif",0));
+            for(int f=0;f<FRAMES;f++){Canvas c=surface.lockCanvas(null);try{int shift=(f/24)%3;int[] bg={0xFF17132F,0xFF102A35,0xFF32182B};c.drawColor(bg[shift]);Paint glow=new Paint(Paint.ANTI_ALIAS_FLAG);glow.setColor(0x223FA9F5);c.drawCircle(360,220+(f%24)*2,260,glow);c.drawRect(52,410,668,870,new Paint());
+                String[] words=topic.split("\\\\s+");java.util.ArrayList<String> lines=new java.util.ArrayList<>();String line="";for(String word:words){String test=line.isEmpty()?word:line+" "+word;if(p.measureText(test)>560&&!line.isEmpty()){lines.add(line);line=word;}else line=test;}if(!line.isEmpty())lines.add(line);float y=590-(lines.size()*30);for(String ln:lines){c.drawText(ln,Math.max(48,(W-p.measureText(ln))/2),y,p);y+=65;}c.drawText("❤️  SAVE • SHARE • FEEL",170,960,small);c.drawText("BUNNY REELS",245,1120,small);
+            }finally{surface.unlockCanvasAndPost(c);}Thread.sleep(1000/FPS);}mr.stop();stopped=true;
+        }finally{surface.release();mr.release();if(!stopped&&output.exists())output.delete();}
+    }
     private void generateNow(){generateTopicReel();}
     private void startDaily(){if(!endpointConfigured()){configureEndpoint();Toast.makeText(this,"Auto AI-Reel साठी HTTPS backend आवश्यक.",Toast.LENGTH_LONG).show();return;}PeriodicWorkRequest req=new PeriodicWorkRequest.Builder(DailyReelWorker.class,24,TimeUnit.HOURS).setConstraints(networkConstraints()).build();WorkManager.getInstance(this).enqueueUniquePeriodicWork("bunny_daily_reel_periodic",androidx.work.ExistingPeriodicWorkPolicy.UPDATE,req);Toast.makeText(this,"Daily schedule चालू.",Toast.LENGTH_LONG).show();updateStatus();}
     private void updateStatus(){if(status==null)return;String endpoint=getSharedPreferences(PREFS,MODE_PRIVATE).getString("endpoint","");long last=getSharedPreferences(PREFS,MODE_PRIVATE).getLong("last_success_ms",0);status.setText("Selected photos: "+pickedImages.size()+"\nLocal MP4: app Movies/Bunny folder\nfal.ai Backend: "+(endpointConfigured()?"Configured":"Not configured")+(last==0?"":"\nLast AI MP4: "+android.text.format.DateFormat.format("dd MMM yyyy, hh:mm a",last))+"\nDaily AI schedule: 24h WorkManager (battery may delay).");}
