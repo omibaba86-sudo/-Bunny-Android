@@ -86,8 +86,12 @@ const server = http.createServer(async (req, res) => {
   let raw = "";
   let tooLarge = false;
   req.on("data", chunk => {
+    if (tooLarge) return; // Keep draining, but never buffer beyond the configured limit.
     raw += chunk;
-    if (Buffer.byteLength(raw, "utf8") > 12000) tooLarge = true;
+    if (Buffer.byteLength(raw, "utf8") > 12000) {
+      tooLarge = true;
+      raw = "";
+    }
   });
   req.on("end", async () => {
     if (tooLarge) return json(res, 413, { error: "Request body exceeds 12 KB limit" });
