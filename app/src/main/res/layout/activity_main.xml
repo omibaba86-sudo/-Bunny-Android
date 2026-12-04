@@ -147,6 +147,16 @@
         android:textStyle="bold"
         android:backgroundTint="#5546D8" />
 
+    <Button
+        android:id="@+id/reelStudioButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:text="🎬 BUNNY REEL STUDIO • फोटो ते Reel Editor"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#D64C91" />
+
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
