@@ -13,6 +13,8 @@ import org.json.JSONObject;
 public final class ChatMemory {
     private static final String PREFS = "bunny_chat_memory";
     private static final String KEY_HISTORY = "history";
+    private static final String KEY_FACTS = "persistent_facts";
+    private static final int MAX_FACTS = 40;
     private static final int MAX_MESSAGES = 48;
     private static final int MAX_CONTEXT_CHARS = 14000;
 
@@ -35,6 +37,13 @@ public final class ChatMemory {
                 out.append(label).append(": ").append(content).append("\n");
             }
 
+            JSONArray facts = new JSONArray(prefs.getString(KEY_FACTS, "[]"));
+            StringBuilder memory = new StringBuilder();
+            for (int i = 0; i < facts.length(); i++) {
+                String fact = facts.optString(i, "").trim();
+                if (!fact.isEmpty()) memory.append("- ").append(fact).append("\\n");
+            }
+            if (memory.length() > 0) out.insert(0, "User-approved long-term memory:\\n" + memory + "\\n");
             if (out.length() == 0) return "";
             String value = out.toString();
             if (value.length() > MAX_CONTEXT_CHARS) {
@@ -75,6 +84,42 @@ public final class ChatMemory {
         } catch (Exception ignored) {
             // Chat memory must never prevent Bunny from answering.
         }
+    }
+
+    /** Saves only facts explicitly requested by the user. */
+    public static boolean remember(Context context, String fact) {
+        if (fact == null) return false;
+        fact = fact.trim();
+        if (fact.length() < 2 || fact.length() > 300) return false;
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            JSONArray old = new JSONArray(prefs.getString(KEY_FACTS, "[]"));
+            JSONArray next = new JSONArray();
+            String normalized = fact.toLowerCase(java.util.Locale.ROOT);
+            for (int i = 0; i < old.length(); i++) {
+                String existing = old.optString(i, "").trim();
+                if (!existing.isEmpty() && !existing.toLowerCase(java.util.Locale.ROOT).equals(normalized)) next.put(existing);
+            }
+            next.put(fact);
+            JSONArray capped = new JSONArray();
+            for (int i = Math.max(0, next.length() - MAX_FACTS); i < next.length(); i++) capped.put(next.get(i));
+            prefs.edit().putString(KEY_FACTS, capped.toString()).apply();
+            return true;
+        } catch (Exception ignored) { return false; }
+    }
+
+    public static String listFacts(Context context) {
+        try {
+            JSONArray facts = new JSONArray(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_FACTS, "[]"));
+            if (facts.length() == 0) return "No saved memories yet.";
+            StringBuilder out = new StringBuilder("Saved memories:\\n");
+            for (int i = 0; i < facts.length(); i++) out.append(i + 1).append(". ").append(facts.optString(i)).append("\\n");
+            return out.toString();
+        } catch (Exception e) { return "Could not read saved memories."; }
+    }
+
+    public static void clearFacts(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_FACTS).apply();
     }
 
     public static void clear(Context context) {
