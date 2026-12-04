@@ -4,6 +4,7 @@
 // cannot publish these declarations to the remote backend.
 const BUNNY_NATIVE_TOOL_SCHEMAS = [
   {type:"function",name:"market_quote",description:"Fetch a provider quote for one stock/index/crypto symbol. Never claim guaranteed real-time.",parameters:{type:"object",properties:{symbol:{type:"string"},asset_type:{type:"string",enum:["auto","crypto","equity","index"]}},required:["symbol"],additionalProperties:false}},
+  {type:"function",name:"get_current_time",description:"Return device local date, time, and timezone.",parameters:{type:"object",properties:{},additionalProperties:false}},
   {type:"function",name:"open_settings",description:"Open Android settings category.",parameters:{type:"object",properties:{category:{type:"string",enum:["general","wifi","bluetooth","location","display","sound","battery","apps","date_time","accessibility","security"]}},additionalProperties:false}},
   {type:"function",name:"open_app",description:"Launch an installed app by name/alias.",parameters:{type:"object",properties:{app_name:{type:"string"}},required:["app_name"],additionalProperties:false}},
   {type:"function",name:"set_alarm",description:"Open Android Clock alarm UI for user review.",parameters:{type:"object",properties:{hour:{type:"integer",minimum:0,maximum:23},minute:{type:"integer",minimum:0,maximum:59},label:{type:"string"}},required:["hour","minute"],additionalProperties:false}},
