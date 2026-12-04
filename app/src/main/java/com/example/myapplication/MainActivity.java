@@ -539,6 +539,62 @@ public class MainActivity extends AppCompatActivity {
     private boolean tryHandleLocalCommand(String text) {
         if (text == null || toolEngine == null) return false;
         String q = text.toLowerCase(Locale.ROOT).trim();
+        if (q.matches("(?s).*(task status|journal status|task journal|कार्य स्थिती|task review).*")) {
+            String raw = getSharedPreferences("bunny_tasks", MODE_PRIVATE).getString(TASK_JOURNAL, "");
+            if (raw.isEmpty()) {
+                responseText.setText("कोणताही pending task journal नाही भाऊ.");
+            } else {
+                try {
+                    JSONObject journal = new JSONObject(raw);
+                    JSONArray steps = journal.optJSONArray("steps");
+                    JSONArray statuses = journal.optJSONArray("step_status");
+                    StringBuilder report = new StringBuilder("Bunny Task Journal\\nState: ")
+                            .append(journal.optString("state", "unknown"))
+                            .append("\\nStarted: ").append(journal.optLong("started_at", 0))
+                            .append("\\n");
+                    if (steps != null) {
+                        for (int i = 0; i < steps.length(); i++) {
+                            JSONObject step = steps.optJSONObject(i);
+                            String toolName = step == null ? "(invalid step)" : step.optString("tool", step.optString("name", "unknown tool"));
+                            String status = statuses == null ? "unknown" : statuses.optString(i, "unknown");
+                            report.append(i + 1).append(". ").append(toolName).append(" — ").append(status).append("\\n");
+                        }
+                    }
+                    report.append("\\nDiscard explicitly with: discard task journal");
+                    responseText.setText(report.toString());
+                } catch (Exception e) {
+                    responseText.setText("Task journal corrupt/ unreadable आहे. Explicit command 'discard task journal' वापरून साफ कर.");
+                }
+            }
+            return true;
+        }
+        if (q.matches("(?s).*(discard task journal|clear task journal|task journal discard|कार्य journal साफ).*")) {
+            String raw = getSharedPreferences("bunny_tasks", MODE_PRIVATE).getString(TASK_JOURNAL, "");
+            if (raw.isEmpty()) {
+                responseText.setText("Task journal आधीच clear आहे.");
+                return true;
+            }
+            try {
+                JSONObject journal = new JSONObject(raw);
+                JSONArray statuses = journal.optJSONArray("step_status");
+                boolean active = "running".equalsIgnoreCase(journal.optString("state"));
+                if (statuses != null) {
+                    for (int i = 0; i < statuses.length(); i++) {
+                        if ("in_flight".equalsIgnoreCase(statuses.optString(i))) active = true;
+                    }
+                }
+                if (active) {
+                    responseText.setText("Task सध्या execution मध्ये आहे. Safety साठी journal discard नाकारला.");
+                } else {
+                    clearTaskJournal();
+                    responseText.setText("Unresolved task journal discard केला. Completed phone actions undo झालेले नाहीत.");
+                }
+            } catch (Exception e) {
+                clearTaskJournal();
+                responseText.setText("Unreadable task journal discard केला.");
+            }
+            return true;
+        }
         if (q.matches("(?s).*(export chat|share chat|export conversation|chat export|संभाषण export|chat share).*")) {
             Intent share = new Intent(Intent.ACTION_SEND);
             share.setType("text/plain");
