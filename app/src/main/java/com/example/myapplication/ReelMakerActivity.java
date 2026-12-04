@@ -92,9 +92,9 @@ public class ReelMakerActivity extends Activity {
                 Canvas c=surface.lockCanvas(null);
                 try{
                     c.drawColor(0xFF101522);
-                    float scale=Math.max((float)W/b.getWidth(),(float)H/b.getHeight());int sw=(int)(b.getWidth()*scale),sh=(int)(b.getHeight()*scale);
-                    Rect src=new Rect(Math.max(0,(sw-W)/2),Math.max(0,(sh-H)/2),Math.min(sw,(sw+W)/2),Math.min(sh,(sh+H)/2));
-                    RectF dst=new RectF(0,0,W,H);c.save();c.scale((float)W/src.width(),(float)H/src.height());c.drawBitmap(b,src,new RectF(0,0,src.width(),src.height()),p);c.restore();
+                    int bw=b.getWidth(),bh=b.getHeight();Rect src;
+                    if((long)bw*H>(long)bh*W){int cw=(int)((long)bh*W/H);int left=(bw-cw)/2;src=new Rect(left,0,left+cw,bh);}else{int ch=(int)((long)bw*H/W);int top=(bh-ch)/2;src=new Rect(0,top,bw,top+ch);}
+                    c.drawBitmap(b,src,new RectF(0,0,W,H),p);
                     c.drawRect(0,H-180,W,H,shade);Paint text=new Paint(Paint.ANTI_ALIAS_FLAG);text.setColor(0xFFFFFFFF);text.setTextSize(42);text.setTypeface(android.graphics.Typeface.create("sans-serif-medium",1));c.drawText("BUNNY REELS",48,H-85,text);text.setTextSize(24);c.drawText("Made with Bunny AI",48,H-42,text);
                 }finally{surface.unlockCanvasAndPost(c);}
                 try{Thread.sleep(1000/FPS);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new Exception("Render interrupted");}
