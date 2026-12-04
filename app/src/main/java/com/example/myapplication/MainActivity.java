@@ -535,10 +535,91 @@ public class MainActivity extends AppCompatActivity {
         responseText.setText(result); speak(result); return true;
     }
 
+    // Proactive task review is on-demand and read-only: it never replays or executes journal steps.
+    private boolean isProactiveTaskReviewCommand(String q) {
+        return q.matches("(?s).*(next task|task next|pending tasks|what next|next action|पुढचं काम|पुढचे काम|पुढील काम|बाकी काम|उरलेली कामं|उरलेले काम|पुढे काय).*");
+    }
+
+    private String buildProactiveTaskReview() {
+        String raw = getSharedPreferences("bunny_tasks", MODE_PRIVATE).getString(TASK_JOURNAL, "");
+        if (raw.isEmpty()) return "भाऊ, सध्या Bunny Task Journal मध्ये कोणतेही नोंदवलेले pending काम नाही. नवीन multi-step काम सुरू झाल्यावर त्याचा progress इथे दिसेल.";
+        try {
+            JSONObject journal = new JSONObject(raw);
+            JSONArray steps = journal.optJSONArray("steps");
+            JSONArray statuses = journal.optJSONArray("step_status");
+            if (steps == null || steps.length() == 0) return "Task journal मध्ये वाचण्यासारखे steps नाहीत. सुरक्षिततेसाठी मी कोणतीही action execute केलेली नाही.";
+            StringBuilder out = new StringBuilder("Bunny Proactive Task Review\n")
+                    .append("Task state: ").append(journal.optString("state", "unknown")).append("\n");
+            int pending = 0, failed = 0, uncertain = 0, completed = 0;
+            int nextIndex = -1;
+            for (int i = 0; i < steps.length(); i++) {
+                JSONObject step = steps.optJSONObject(i);
+                String name = step == null ? "Invalid step" : step.optString("tool", step.optString("name", "unknown action"));
+                String status = statuses == null ? "unknown" : statuses.optString(i, "unknown");
+                out.append(i + 1).append(". ").append(name).append(" — ").append(status).append("\n");
+                if ("pending".equalsIgnoreCase(status) || "skipped_after_previous_failure".equalsIgnoreCase(status)) {
+                    pending++;
+                    if (nextIndex < 0) nextIndex = i;
+                } else if ("failed".equalsIgnoreCase(status)) {
+                    failed++;
+                    if (nextIndex < 0) nextIndex = i;
+                } else if ("in_flight".equalsIgnoreCase(status) || "unknown".equalsIgnoreCase(status)) {
+                    uncertain++;
+                    if (nextIndex < 0) nextIndex = i;
+                } else if ("completed".equalsIgnoreCase(status) || "success".equalsIgnoreCase(status)) {
+                    completed++;
+                }
+            }
+            out.append("\nSummary: ").append(completed).append(" completed, ").append(pending)
+                    .append(" pending, ").append(failed).append(" failed, ").append(uncertain).append(" uncertain.");
+            if (uncertain > 0) {
+                out.append("\nNext safe step: आधी Android/app मधील प्रत्यक्ष स्थिती तपासा. Interrupted/in-flight action पुन्हा चालवू नका.");
+            } else if (failed > 0) {
+                out.append("\nNext safe step: failed action चा error तपासा आणि गरज असल्यास कारण दुरुस्त करा; आपोआप retry केलेला नाही.");
+            } else if (pending > 0) {
+                out.append("\nNext safe step: पुढील pending action करण्यापूर्वी त्याचे details तपासा. हा review फक्त सूचना देतो; action चालवत नाही.");
+            } else {
+                out.append("\nसर्व नोंदवलेले steps पूर्ण दिसत आहेत. Backend final acknowledgement वेगळे असू शकते.");
+            }
+            return out.toString();
+        } catch (Exception e) {
+            return "Task journal वाचता आला नाही. कोणतीही action execute किंवा replay केलेली नाही. गरज असल्यास journal review करूनच discard करा.";
+        }
+    }
+
+    private String buildProactiveTaskContext() {
+        String raw = getSharedPreferences("bunny_tasks", MODE_PRIVATE).getString(TASK_JOURNAL, "");
+        if (raw.isEmpty()) return "";
+        try {
+            JSONObject journal = new JSONObject(raw);
+            JSONArray steps = journal.optJSONArray("steps");
+            JSONArray statuses = journal.optJSONArray("step_status");
+            if (steps == null) return "";
+            StringBuilder context = new StringBuilder("\n\nOn-device task journal (source of truth; read-only): state=")
+                    .append(journal.optString("state", "unknown")).append(". ");
+            for (int i = 0; i < steps.length(); i++) {
+                JSONObject step = steps.optJSONObject(i);
+                String name = step == null ? "invalid step" : step.optString("tool", step.optString("name", "unknown"));
+                String status = statuses == null ? "unknown" : statuses.optString(i, "unknown");
+                context.append(i + 1).append(": ").append(name).append(" [").append(status).append("]; ");
+            }
+            context.append("Use these statuses as facts, do not claim background monitoring, do not invent progress, and never replay in_flight/uncertain steps. Suggest one safe next step; ask before any consequential action.");
+            return context.toString();
+        } catch (Exception ignored) {
+            return "\n\nTask journal exists but is unreadable; do not infer task progress or replay actions.";
+        }
+    }
+
     // Handle simple diagnostics locally so these commands work even when the AI/backend is unavailable.
     private boolean tryHandleLocalCommand(String text) {
         if (text == null || toolEngine == null) return false;
         String q = text.toLowerCase(Locale.ROOT).trim();
+        if (isProactiveTaskReviewCommand(q)) {
+            String review = buildProactiveTaskReview();
+            responseText.setText(review);
+            speak(review);
+            return true;
+        }
         if (q.matches("(?s).*(task status|journal status|task journal|कार्य स्थिती|task review).*")) {
             String raw = getSharedPreferences("bunny_tasks", MODE_PRIVATE).getString(TASK_JOURNAL, "");
             if (raw.isEmpty()) {
@@ -833,7 +914,7 @@ public class MainActivity extends AppCompatActivity {
                 break;
         }
         String conversationContext = ChatMemory.buildContext(this, userMessage);
-        return common + expert + conversationContext + "\n\nवापरकर्त्याचा प्रश्न: " + userMessage;
+        return common + expert + conversationContext + buildProactiveTaskContext() + "\n\nवापरकर्त्याचा प्रश्न: " + userMessage;
     }
 
     // Local deterministic quote routing avoids relying on the remote prompt alone to expose a market function.
