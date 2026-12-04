@@ -80,6 +80,10 @@ public class ToolEngine {
                 case "set_volume":
                     return setVolume(args);
 
+                case "get_current_time":
+                case "get_date_time":
+                    return getCurrentDateTime();
+
                 case "get_battery":
                     return getBatteryStatus();
 
@@ -229,6 +233,14 @@ public class ToolEngine {
         } catch (Exception e) {
             return "Market quote fetch अपयशी: " + safeMessage(e);
         } finally { if (connection != null) connection.disconnect(); }
+    }
+
+    private String getCurrentDateTime() {
+        java.text.SimpleDateFormat format = new java.text.SimpleDateFormat(
+                "EEEE, dd MMMM yyyy • HH:mm:ss z", Locale.getDefault());
+        format.setTimeZone(java.util.TimeZone.getDefault());
+        return "फोनचा स्थानिक वेळ: " + format.format(new java.util.Date())
+                + "\nTimezone: " + java.util.TimeZone.getDefault().getID();
     }
 
     // ============================================================
