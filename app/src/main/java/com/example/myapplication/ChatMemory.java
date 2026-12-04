@@ -72,8 +72,14 @@ public final class ChatMemory {
             String historyText = transcript.toString();
             if (historyText.length() > 8500) historyText = historyText.substring(historyText.length() - 8500);
 
+            // Explicitly surface the immediately preceding question when the new
+            // message looks like a short answer (e.g. a name, "yes", "हो", "तेच").
+            String followUpAnchor = buildFollowUpAnchor(history, query);
+
             StringBuilder out = new StringBuilder();
             if (memory.length() > 0) out.append("User-approved persistent memories (query-relevant ranked):\n").append(memory).append("\n");
+            if (!followUpAnchor.isEmpty()) out.append("Likely follow-up context (use this to resolve the short reply; do not repeat the question):\n")
+                    .append(followUpAnchor).append("\n");
             if (!historyText.isEmpty()) out.append("Recent conversation history:\n").append(historyText);
             if (out.length() == 0) return "";
             return "\n\nBunny context (use only when relevant; latest request takes priority):\n"
@@ -82,6 +88,50 @@ public final class ChatMemory {
         } catch (Exception ignored) {
             return "";
         }
+    }
+
+    private static String buildFollowUpAnchor(JSONArray history, String query) {
+        String current = query == null ? "" : query.trim();
+        if (current.isEmpty() || current.length() > 80) return "";
+        String normalized = normalize(current);
+        String[] tokens = normalized.isEmpty() ? new String[0] : normalized.split("\\s+");
+        if (tokens.length > 6) return "";
+
+        int lastUser = -1;
+        int lastAssistant = -1;
+        for (int i = history.length() - 1; i >= 0; i--) {
+            JSONObject item = history.optJSONObject(i);
+            if (item == null) continue;
+            String role = item.optString("role", "");
+            if (lastAssistant < 0 && "assistant".equals(role)) lastAssistant = i;
+            if (lastUser < 0 && "user".equals(role)) lastUser = i;
+            if (lastAssistant >= 0 && lastUser >= 0) break;
+        }
+        if (lastAssistant < 0 || lastUser < 0 || lastUser >= lastAssistant) return "";
+
+        JSONObject assistant = history.optJSONObject(lastAssistant);
+        JSONObject user = history.optJSONObject(lastUser);
+        String previousAnswer = assistant == null ? "" : assistant.optString("content", "").trim();
+        String previousRequest = user == null ? "" : user.optString("content", "").trim();
+        if (previousAnswer.isEmpty() || previousRequest.isEmpty()) return "";
+
+        String lower = previousAnswer.toLowerCase(java.util.Locale.ROOT);
+        boolean askedQuestion = previousAnswer.endsWith("?")
+                || previousAnswer.endsWith("？")
+                || lower.contains("which one")
+                || lower.contains("who should")
+                || lower.contains("कुणाला")
+                || lower.contains("कोणाला")
+                || lower.contains("कुठला")
+                || lower.contains("कोणता")
+                || lower.contains("काय निवड");
+        if (!askedQuestion) return "";
+
+        // Do not force an old question onto an unrelated short message.
+        if (tokens.length == 1 && (normalized.equals("thanks") || normalized.equals("धन्यवाद")
+                || normalized.equals("ok") || normalized.equals("okay"))) return "";
+        return "Previous request: " + previousRequest + "\\nBunny's last question: " + previousAnswer
+                + "\\nUser's new short reply: " + current;
     }
 
     private static String normalize(String value) {
