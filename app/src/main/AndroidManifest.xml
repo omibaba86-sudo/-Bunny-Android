@@ -66,7 +66,8 @@
 
         <activity android:name=".ReelMakerActivity" android:exported="false" />
 
-        <activity\n            android:name=".CryptoActivity"
+        <activity
+            android:name=".CryptoActivity"
             android:exported="false" />
 
         <activity
