@@ -20,7 +20,7 @@ import java.net.URL;
 public class DailyReelWorker extends Worker {
     private static final String TAG = "BunnyDailyReel";
     private static final int CONNECT_TIMEOUT_MS = 20000;
-    private static final int READ_TIMEOUT_MS = 120000;
+    private static final int READ_TIMEOUT_MS = 300000;
     private static final long MAX_VIDEO_BYTES = 250L * 1024L * 1024L;
 
     public DailyReelWorker(@NonNull Context context, @NonNull WorkerParameters params) {
@@ -45,13 +45,16 @@ public class DailyReelWorker extends Worker {
             api.setDoOutput(true);
             api.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             api.setRequestProperty("Accept", "application/json");
+            String bunnyToken = c.getSharedPreferences("bunny_daily_reel", Context.MODE_PRIVATE).getString("api_token", "");
+            if (bunnyToken == null || bunnyToken.length() < 24) return Result.failure();
+            api.setRequestProperty("X-Bunny-Token", bunnyToken);
             String topic = getInputData().getString("topic");
             if (topic == null || topic.trim().length() < 3) topic = "Daily Marathi inspirational reel";
             byte[] body = new JSONObject().put("task", "generate_topic_reel")
                     .put("topic", topic.trim()).put("language", "mr")
                     .put("style", getInputData().getString("style") == null ? "emotional cinematic" : getInputData().getString("style"))
-                    .put("aspect_ratio", "9:16").put("duration_seconds", 30)
-                    .put("requirements", new org.json.JSONArray().put("Marathi voiceover").put("scene-by-scene visuals").put("captions/subtitles").put("background music").put("rendered MP4"))
+                    .put("aspect_ratio", "9:16").put("duration_seconds", 6)
+                    .put("requirements", new org.json.JSONArray().put("Marathi spoken audio if supported by model").put("vertical 9:16 visuals").put("rendered MP4"))
                     .toString().getBytes("UTF-8");
             api.setFixedLengthStreamingMode(body.length);
             try (OutputStream out = api.getOutputStream()) {
