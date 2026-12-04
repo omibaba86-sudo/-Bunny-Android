@@ -74,6 +74,9 @@ public class ToolEngine {
                 case "open_app_settings":
                     return openAppSettings(args);
 
+                case "open_notification_settings":
+                    return openNotificationSettings();
+
                 case "set_alarm":
                     return setAlarm(args);
 
@@ -236,6 +239,24 @@ public class ToolEngine {
         } catch (Exception e) {
             return "Market quote fetch अपयशी: " + safeMessage(e);
         } finally { if (connection != null) connection.disconnect(); }
+    }
+
+    private String openNotificationSettings() {
+        try {
+            Intent intent;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.getPackageName());
+            } else {
+                intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + context.getPackageName()));
+            }
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return "Bunny च्या Notification Settings उघडत आहे; परवानगी तुम्ही review करा.";
+        } catch (Exception e) {
+            return "Notification Settings उघडता आली नाही: " + safeMessage(e);
+        }
     }
 
     private String openAppSettings(JSONObject args) {
