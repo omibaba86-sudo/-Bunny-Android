@@ -45,9 +45,14 @@ public class DailyReelWorker extends Worker {
             api.setDoOutput(true);
             api.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             api.setRequestProperty("Accept", "application/json");
-            byte[] body = new JSONObject().put("task", "generate_daily_reel")
-                    .put("language", "mr").put("aspect_ratio", "9:16")
-                    .put("duration_seconds", 30).toString().getBytes("UTF-8");
+            String topic = getInputData().getString("topic");
+            if (topic == null || topic.trim().length() < 3) topic = "Daily Marathi inspirational reel";
+            byte[] body = new JSONObject().put("task", "generate_topic_reel")
+                    .put("topic", topic.trim()).put("language", "mr")
+                    .put("style", getInputData().getString("style") == null ? "emotional cinematic" : getInputData().getString("style"))
+                    .put("aspect_ratio", "9:16").put("duration_seconds", 30)
+                    .put("requirements", new org.json.JSONArray().put("Marathi voiceover").put("scene-by-scene visuals").put("captions/subtitles").put("background music").put("rendered MP4"))
+                    .toString().getBytes("UTF-8");
             api.setFixedLengthStreamingMode(body.length);
             try (OutputStream out = api.getOutputStream()) {
                 out.write(body);
