@@ -79,6 +79,9 @@ public class MainActivity extends AppCompatActivity {
     private String selectedExpertMode = "AUTO";
     private String pendingUserMessage = "";
     private boolean requestInProgress = false;
+    // Guard autonomous tool chaining against backend loops or runaway action plans.
+    private int toolStepsThisRequest = 0;
+    private static final int MAX_TOOL_STEPS_PER_REQUEST = 6;
 
 
     /*
@@ -819,6 +822,7 @@ public class MainActivity extends AppCompatActivity {
         // Allow only one in-flight request to protect response and memory pairing.
         if (requestInProgress) return;
         requestInProgress = true;
+        toolStepsThisRequest = 0;
         if (sendButton != null) sendButton.setEnabled(false);
         if (voiceButton != null) voiceButton.setEnabled(false);
         if (autoModeButton != null) autoModeButton.setEnabled(false);
@@ -1025,6 +1029,10 @@ public class MainActivity extends AppCompatActivity {
     ) {
 
         try {
+            if (++toolStepsThisRequest > MAX_TOOL_STEPS_PER_REQUEST) {
+                showError("Bunny ने एका request मध्ये 6 tool actions ची सुरक्षित मर्यादा गाठली. पुढचा action हवा असल्यास नवीन message द्या.");
+                return;
+            }
 
             /*
              * TOOL NAME
