@@ -21,40 +21,76 @@ public final class ChatMemory {
     private ChatMemory() { }
 
     public static String buildContext(Context context) {
+        return buildContext(context, "");
+    }
+
+    /**
+     * Context retrieval: preserve approved long-term facts independently from the
+     * rolling transcript, and rank facts against the current query so useful
+     * memories survive long chats instead of being truncated at the front.
+     */
+    public static String buildContext(Context context, String query) {
         try {
             SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             JSONArray history = new JSONArray(prefs.getString(KEY_HISTORY, "[]"));
-            StringBuilder out = new StringBuilder();
-            int start = Math.max(0, history.length() - MAX_MESSAGES);
+            JSONArray facts = new JSONArray(prefs.getString(KEY_FACTS, "[]"));
 
+            StringBuilder memory = new StringBuilder();
+            java.util.ArrayList<String> ranked = new java.util.ArrayList<>();
+            for (int i = 0; i < facts.length(); i++) {
+                String fact = facts.optString(i, "").trim();
+                if (!fact.isEmpty()) ranked.add(fact);
+            }
+            final String q = normalize(query);
+            java.util.Collections.sort(ranked, (a, b) -> Integer.compare(scoreFact(b, q), scoreFact(a, q)));
+            int factCount = 0;
+            for (String fact : ranked) {
+                if (factCount >= 18 || memory.length() + fact.length() > 4500) break;
+                memory.append("- ").append(fact).append("\\n");
+                factCount++;
+            }
+
+            StringBuilder transcript = new StringBuilder();
+            int start = Math.max(0, history.length() - MAX_MESSAGES);
             for (int i = start; i < history.length(); i++) {
                 JSONObject item = history.optJSONObject(i);
                 if (item == null) continue;
                 String role = item.optString("role", "");
                 String content = item.optString("content", "").trim();
                 if (content.isEmpty()) continue;
-                String label = "assistant".equals(role) ? "Bunny" : "वापरकर्ता";
-                out.append(label).append(": ").append(content).append("\n");
+                transcript.append("assistant".equals(role) ? "Bunny: " : "वापरकर्ता: ")
+                        .append(content).append("\\n");
             }
+            String historyText = transcript.toString();
+            if (historyText.length() > 8500) historyText = historyText.substring(historyText.length() - 8500);
 
-            JSONArray facts = new JSONArray(prefs.getString(KEY_FACTS, "[]"));
-            StringBuilder memory = new StringBuilder();
-            for (int i = 0; i < facts.length(); i++) {
-                String fact = facts.optString(i, "").trim();
-                if (!fact.isEmpty()) memory.append("- ").append(fact).append("\n");
-            }
-            if (memory.length() > 0) out.insert(0, "User-approved long-term memory:\n" + memory + "\n");
+            StringBuilder out = new StringBuilder();
+            if (memory.length() > 0) out.append("User-approved persistent memories (query-relevant ranked):\\n").append(memory).append("\\n");
+            if (!historyText.isEmpty()) out.append("Recent conversation history:\\n").append(historyText);
             if (out.length() == 0) return "";
-            String value = out.toString();
-            if (value.length() > MAX_CONTEXT_CHARS) {
-                value = value.substring(value.length() - MAX_CONTEXT_CHARS);
-            }
-            return "\n\nमागील संभाषणाचा संदर्भ (याच संभाषणाचा भाग म्हणून वापर):\n"
-                    + value
-                    + "संदर्भातील आधीची माहिती उपयोगी असेल तेव्हा वापर. शेवटच्या turns मधील unfinished/pending request आणि Bunny ने विचारलेला clarification लक्षात ठेव. नवीन user message हा त्याच request चा short answer (उदा. “Aai”, “Tanu”, “हो”, “नाही”, “तिला”) असू शकतो; तो स्वतंत्र प्रश्न समजू नको. आधी कोणाला call/message करायचे विचारले असेल आणि user “Aai” म्हणाला, तर त्या pending action साठी contact Aai ठरवून पुढे जा; आधीची माहिती पुन्हा विचारू नको. Context स्पष्ट नसेल तर फक्त एक छोटा clarification विचार.\n\n";
+            return "\\n\\nBunny context (use only when relevant; latest request takes priority):\\n"
+                    + out
+                    + "\\nRemember unresolved/pending requests and clarification answers. A short reply may continue an earlier request; don't ask again for known details. If context is ambiguous, ask one concise clarification.\\n\\n";
         } catch (Exception ignored) {
             return "";
         }
+    }
+
+    private static String normalize(String value) {
+        if (value == null) return "";
+        return value.toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^\\\\p{L}\\\\p{N}]+", " ").trim();
+    }
+
+    private static int scoreFact(String fact, String normalizedQuery) {
+        if (normalizedQuery == null || normalizedQuery.isEmpty()) return 0;
+        String normalizedFact = normalize(fact);
+        java.util.HashSet<String> terms = new java.util.HashSet<>();
+        for (String token : normalizedQuery.split("\\\\s+")) if (token.length() >= 3) terms.add(token);
+        int score = 0;
+        for (String token : terms) if (normalizedFact.contains(token)) score += 3;
+        if (!normalizedFact.isEmpty() && normalizedQuery.contains(normalizedFact)) score += 20;
+        return score;
     }
 
     public static void addTurn(Context context, String userMessage, String assistantMessage) {
