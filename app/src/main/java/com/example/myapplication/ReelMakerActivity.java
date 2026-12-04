@@ -3,6 +3,8 @@ package com.example.myapplication;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.ContentValues;
+import android.content.ContentResolver;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -26,6 +28,8 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import java.io.File;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.FileInputStream;
 import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
 
@@ -108,6 +112,26 @@ public class ReelMakerActivity extends Activity {
             for(Bitmap b:bitmaps)if(!b.isRecycled())b.recycle();surface.release();mr.release();
         }
     }
+
+    // Copy rendered private MP4 into the public Movies/Bunny collection so Gallery/Instagram can see it.
+    private Uri publishVideoToGallery(File source) throws Exception {
+        if (android.os.Build.VERSION.SDK_INT < 29) throw new Exception("Public Gallery export requires Android 10+");
+        ContentResolver resolver=getContentResolver();
+        ContentValues values=new ContentValues();
+        values.put(android.provider.MediaStore.Video.Media.DISPLAY_NAME,source.getName());
+        values.put(android.provider.MediaStore.Video.Media.MIME_TYPE,"video/mp4");
+        values.put(android.provider.MediaStore.Video.Media.RELATIVE_PATH,Environment.DIRECTORY_MOVIES+"/Bunny");
+        values.put(android.provider.MediaStore.Video.Media.IS_PENDING,1);
+        Uri uri=resolver.insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,values);
+        if(uri==null) throw new Exception("Gallery MediaStore insert failed");
+        try(InputStream in=new FileInputStream(source); OutputStream out=resolver.openOutputStream(uri)) {
+            if(out==null) throw new Exception("Gallery output stream unavailable");
+            byte[] buffer=new byte[8192]; int n; while((n=in.read(buffer))!=-1) out.write(buffer,0,n);
+        } catch(Exception e) { resolver.delete(uri,null,null); throw e; }
+        ContentValues done=new ContentValues();done.put(android.provider.MediaStore.Video.Media.IS_PENDING,0);resolver.update(uri,done,null,null);
+        return uri;
+    }
+
     private boolean endpointConfigured(){String e=getSharedPreferences(PREFS,MODE_PRIVATE).getString("endpoint","");String t=getSharedPreferences(PREFS,MODE_PRIVATE).getString("api_token","");return e!=null&&e.startsWith("https://")&&e.length()>12&&t!=null&&t.length()>=24;}
     private Constraints networkConstraints(){return new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build();}
     private void configureEndpoint(){
@@ -132,8 +156,8 @@ public class ReelMakerActivity extends Activity {
         rendering=true;status.setText("Free text reel render होत आहे… app foreground मध्ये ठेवा.");
         new Thread(()->{String result;try{
             File dir=new File(getExternalFilesDir(Environment.DIRECTORY_MOVIES),"Bunny");if(!dir.exists()&&!dir.mkdirs())throw new Exception("Output folder create failed");
-            File out=new File(dir,"BunnyFreeReel_"+System.currentTimeMillis()+".mp4");renderTextCard(out,topic);
-            result="✅ FREE MP4 तयार!\\n"+out.getAbsolutePath()+"\\n10-sec 720x1280 animated topic card; no API/credits, silent.";
+            File out=new File(dir,"BunnyFreeReel_"+System.currentTimeMillis()+".mp4");renderTextCard(out,topic);Uri gallery=publishVideoToGallery(out);
+            result="✅ FREE MP4 तयार आणि Gallery मध्ये save!\\n"+gallery+"\\nMovies/Bunny — no API/credits, silent.";
         }catch(Exception e){result="❌ Free render failed: "+e.getClass().getSimpleName()+" — "+e.getMessage();}
         final String msg=result;runOnUiThread(()->{rendering=false;status.setText(msg);Toast.makeText(this,msg.startsWith("✅")?"Free MP4 तयार":"Render failed",Toast.LENGTH_LONG).show();});}).start();
     }
