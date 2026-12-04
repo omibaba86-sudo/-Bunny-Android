@@ -971,6 +971,11 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
 
+            if ("tool_batch".equalsIgnoreCase(type)) {
+                handleToolBatch(response);
+                return;
+            }
+
 
             /*
              * =================================================
@@ -1017,6 +1022,59 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+
+
+    /**
+     * Executes a bounded, ordered native-tool batch returned by a compatible planner.
+     * The existing single-tool Responses API flow remains unchanged.
+     */
+    private void handleToolBatch(JSONObject response) {
+        String callId = response.optString("call_id", "");
+        String previousResponseId = response.optString("previous_response_id", "");
+        JSONArray steps = response.optJSONArray("steps");
+        if (steps == null) steps = response.optJSONArray("tools");
+        if (callId.isEmpty() || previousResponseId.isEmpty() || steps == null
+                || steps.length() == 0 || steps.length() > MAX_TOOL_STEPS_PER_REQUEST) {
+            showError("Bunny tool batch invalid आहे: call IDs आणि 1 ते 6 steps आवश्यक.");
+            return;
+        }
+        final JSONArray safeSteps = steps;
+        responseText.setText("Bunny multi-step plan चालवत आहे (" + steps.length() + " steps)... 🤖");
+        speak("Bunny multi-step task सुरू करत आहे");
+        new Thread(() -> {
+            JSONArray results = new JSONArray();
+            for (int i = 0; i < safeSteps.length(); i++) {
+                JSONObject step = safeSteps.optJSONObject(i);
+                JSONObject item = new JSONObject();
+                if (step == null) {
+                    try { item.put("step", i + 1); item.put("status", "invalid"); item.put("result", "Step object missing"); } catch (Exception ignored) {}
+                    results.put(item);
+                    continue;
+                }
+                String tool = step.optString("tool", step.optString("name", ""));
+                JSONObject args = step.optJSONObject("arguments");
+                if (args == null) args = step.optJSONObject("args");
+                if (args == null) args = new JSONObject();
+                String outcome;
+                try {
+                    if (tool.trim().isEmpty()) outcome = "Rejected: missing tool name";
+                    else outcome = toolEngine.execute(tool, args);
+                } catch (Exception e) {
+                    outcome = "Execution exception: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+                }
+                try {
+                    item.put("step", i + 1);
+                    item.put("tool", tool);
+                    item.put("arguments", args);
+                    item.put("result", outcome);
+                    item.put("status", outcome != null && (outcome.startsWith("Action execute") || outcome.startsWith("हा action")) ? "error_or_unsupported" : "completed");
+                    results.put(item);
+                } catch (Exception ignored) {}
+            }
+            String combined = "Ordered native tool batch results (JSON): " + results.toString();
+            mainHandler.post(() -> sendToolResultToAI(callId, previousResponseId, combined));
+        }).start();
+    }
 
     /*
      * =====================================================
