@@ -49,12 +49,12 @@ public class ReelMakerActivity extends Activity {
         root.setBackgroundColor(0xFF080D18);
         TextView title=new TextView(this); title.setText("🎬 Bunny Reel Studio"); title.setTextColor(0xFFF4F6FF); title.setTextSize(25); root.addView(title);
         TextView info=new TextView(this);
-        info.setText("✨ Topic-to-Reel: विषय लिहा. Bunny configured AI video backend कडे Marathi script, scenes, 9:16 आणि 6-sec MP4 साठी request पाठवेल. तयार MP4 Gallery मधील Movies/Bunny मध्ये save होईल. Backend/provider आवश्यक.");
+        info.setText("✨ Instagram-ready 9:16 Reel: तुमचे 1–10 photos + topic वर cinematic zoom, emotional overlay captions आणि 10-sec montage. Gallery Movies/Bunny मध्ये export. AI-generated footage/music साठी external provider आवश्यक; local editor free आणि silent.");
         info.setTextColor(0xFFDCE4FF); info.setTextSize(15); info.setPadding(0,16,0,18); root.addView(info);
         topicInput=new EditText(this); topicInput.setSingleLine(false); topicInput.setMinLines(2); topicInput.setHint("Reel चा विषय लिहा (उदा. एकतर्फी प्रेमाची गोष्ट)"); topicInput.setTextColor(0xFFFFFFFF); topicInput.setHintTextColor(0xFF9AA8C7); root.addView(topicInput);
         button("🚀 विषयावरून AI Reel तयार करा",root).setOnClickListener(v->generateTopicReel());
         button("🖼️ फोटो निवडा (1–10)",root).setOnClickListener(v->pickImages());
-        button("🎞️ निवडलेल्या फोटोंपासून MP4 बनवा",root).setOnClickListener(v->renderLocalReel());
+        button("🎞️ Instagram Reel (photos + cinematic text)",root).setOnClickListener(v->renderLocalReel());
         button("🆓 Topic Text Reel (Free MP4)",root).setOnClickListener(v->renderTextReel());
         button("HTTPS AI Reel Backend सेट करा (optional)",root).setOnClickListener(v->configureEndpoint());
         button("AI Backend Reel Generate करा",root).setOnClickListener(v->generateTopicReel());
@@ -94,7 +94,10 @@ public class ReelMakerActivity extends Activity {
         try{
             for(Uri u:pickedImages){InputStream in=getContentResolver().openInputStream(u);Bitmap b=BitmapFactory.decodeStream(in);if(in!=null)in.close();if(b!=null)bitmaps.add(b);}
             if(bitmaps.isEmpty())throw new Exception("फोटो decode झाले नाहीत");
-            Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);Paint shade=new Paint();shade.setColor(0x99000000);
+            Paint p=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);Paint shade=new Paint();shade.setColor(0xAA080914);
+            String topic=topicInput==null?"":topicInput.getText().toString().trim();if(topic.isEmpty())topic="काही भावना शब्दांत सांगता येत नाहीत…";
+            Paint caption=new Paint(Paint.ANTI_ALIAS_FLAG);caption.setColor(0xFFFFFFFF);caption.setTextSize(42);caption.setTypeface(android.graphics.Typeface.create("sans-serif-medium",1));caption.setShadowLayer(5,2,3,0xFF000000);
+            Paint accent=new Paint(Paint.ANTI_ALIAS_FLAG);accent.setColor(0xFFFFC2D9);accent.setTextSize(27);accent.setTypeface(android.graphics.Typeface.create("sans-serif",0));
             for(int frame=0;frame<FRAMES;frame++){
                 int idx=Math.min(bitmaps.size()-1,(frame*bitmaps.size())/FRAMES);Bitmap b=bitmaps.get(idx);
                 Canvas c=surface.lockCanvas(null);
@@ -102,8 +105,12 @@ public class ReelMakerActivity extends Activity {
                     c.drawColor(0xFF101522);
                     int bw=b.getWidth(),bh=b.getHeight();Rect src;
                     if((long)bw*H>(long)bh*W){int cw=(int)((long)bh*W/H);int left=(bw-cw)/2;src=new Rect(left,0,left+cw,bh);}else{int ch=(int)((long)bw*H/W);int top=(bh-ch)/2;src=new Rect(0,top,bw,top+ch);}
-                    c.drawBitmap(b,src,new RectF(0,0,W,H),p);
-                    c.drawRect(0,H-180,W,H,shade);Paint text=new Paint(Paint.ANTI_ALIAS_FLAG);text.setColor(0xFFFFFFFF);text.setTextSize(42);text.setTypeface(android.graphics.Typeface.create("sans-serif-medium",1));c.drawText("BUNNY REELS",48,H-85,text);text.setTextSize(24);c.drawText("Made with Bunny AI",48,H-42,text);
+                    float pulse=1.02f+0.035f*(float)Math.sin(frame*0.035);float dw=W*pulse,dh=H*pulse;RectF dst=new RectF((W-dw)/2,(H-dh)/2,(W+dw)/2,(H+dh)/2);
+                    c.drawBitmap(b,src,dst,p);c.drawRect(0,760,W,H,shade);
+                    String[] parts=topic.split("\\s+");java.util.ArrayList<String> lines=new java.util.ArrayList<>();String line="";
+                    for(String word:parts){String test=line.isEmpty()?word:line+" "+word;if(caption.measureText(test)>610&&!line.isEmpty()){lines.add(line);line=word;}else line=test;}if(!line.isEmpty())lines.add(line);
+                    float ty=900-(lines.size()-1)*32;for(String ln:lines){c.drawText(ln,Math.max(42,(W-caption.measureText(ln))/2),ty,caption);ty+=64;}
+                    c.drawText("♡  SAVE  •  SHARE  •  FEEL",180,1090,accent);c.drawText("BUNNY • YOUR STORY",205,1170,accent);
                 }finally{surface.unlockCanvasAndPost(c);}
                 try{Thread.sleep(1000/FPS);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new Exception("Render interrupted");}
             }
