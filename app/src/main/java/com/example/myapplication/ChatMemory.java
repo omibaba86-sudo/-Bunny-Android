@@ -46,7 +46,7 @@ public final class ChatMemory {
             int factCount = 0;
             for (String fact : ranked) {
                 if (factCount >= 18 || memory.length() + fact.length() > 4500) break;
-                memory.append("- ").append(fact).append("\\n");
+                memory.append("- ").append(fact).append("\n");
                 factCount++;
             }
 
@@ -59,18 +59,18 @@ public final class ChatMemory {
                 String content = item.optString("content", "").trim();
                 if (content.isEmpty()) continue;
                 transcript.append("assistant".equals(role) ? "Bunny: " : "वापरकर्ता: ")
-                        .append(content).append("\\n");
+                        .append(content).append("\n");
             }
             String historyText = transcript.toString();
             if (historyText.length() > 8500) historyText = historyText.substring(historyText.length() - 8500);
 
             StringBuilder out = new StringBuilder();
-            if (memory.length() > 0) out.append("User-approved persistent memories (query-relevant ranked):\\n").append(memory).append("\\n");
-            if (!historyText.isEmpty()) out.append("Recent conversation history:\\n").append(historyText);
+            if (memory.length() > 0) out.append("User-approved persistent memories (query-relevant ranked):\n").append(memory).append("\n");
+            if (!historyText.isEmpty()) out.append("Recent conversation history:\n").append(historyText);
             if (out.length() == 0) return "";
-            return "\\n\\nBunny context (use only when relevant; latest request takes priority):\\n"
+            return "\n\nBunny context (use only when relevant; latest request takes priority):\n"
                     + out
-                    + "\\nRemember unresolved/pending requests and clarification answers. A short reply may continue an earlier request; don't ask again for known details. If context is ambiguous, ask one concise clarification.\\n\\n";
+                    + "\nRemember unresolved/pending requests and clarification answers. A short reply may continue an earlier request; don't ask again for known details. If context is ambiguous, ask one concise clarification.\n\n";
         } catch (Exception ignored) {
             return "";
         }
@@ -79,14 +79,14 @@ public final class ChatMemory {
     private static String normalize(String value) {
         if (value == null) return "";
         return value.toLowerCase(java.util.Locale.ROOT)
-                .replaceAll("[^\\\\p{L}\\\\p{N}]+", " ").trim();
+                .replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
     }
 
     private static int scoreFact(String fact, String normalizedQuery) {
         if (normalizedQuery == null || normalizedQuery.isEmpty()) return 0;
         String normalizedFact = normalize(fact);
         java.util.HashSet<String> terms = new java.util.HashSet<>();
-        for (String token : normalizedQuery.split("\\\\s+")) if (token.length() >= 3) terms.add(token);
+        for (String token : normalizedQuery.split("\\s+")) if (token.length() >= 3) terms.add(token);
         int score = 0;
         for (String token : terms) if (normalizedFact.contains(token)) score += 3;
         if (!normalizedFact.isEmpty() && normalizedQuery.contains(normalizedFact)) score += 20;
