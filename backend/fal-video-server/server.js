@@ -29,8 +29,11 @@ function makePrompt(topic, style) {
   ].join(" ");
 }
 async function falFetch(url, options = {}) {
-  const headers = { "Authorization": "Key " + FAL_KEY, ...(options.headers || {}) };
-  if (options.method !== "GET") headers["Content-Type"] = "application/json";
+  const headers = { "Authorization": "Key " + FAL_KEY };
+  for (const [name, value] of Object.entries(options.headers || {})) {
+    if (value !== undefined && value !== null) headers[name] = value;
+  }
+  if (options.method !== "GET" && options.body !== undefined) headers["Content-Type"] = "application/json";
   return fetch(url, { ...options, headers });
 }
 async function generate(topic, style) {
@@ -81,8 +84,13 @@ const server = http.createServer(async (req, res) => {
   if (!FAL_KEY || !BUNNY_API_TOKEN) return json(res, 503, { error: "Server secrets are not configured" });
   if (!auth(req)) return json(res, 401, { error: "Unauthorized" });
   let raw = "";
-  req.on("data", chunk => { raw += chunk; if (raw.length > 12000) req.destroy(); });
+  let tooLarge = false;
+  req.on("data", chunk => {
+    raw += chunk;
+    if (Buffer.byteLength(raw, "utf8") > 12000) tooLarge = true;
+  });
   req.on("end", async () => {
+    if (tooLarge) return json(res, 413, { error: "Request body exceeds 12 KB limit" });
     try {
       const body = JSON.parse(raw || "{}");
       const topic = String(body.topic || "").trim().slice(0, 500);
