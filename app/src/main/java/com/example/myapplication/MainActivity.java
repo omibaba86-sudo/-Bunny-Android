@@ -548,19 +548,19 @@ public class MainActivity extends AppCompatActivity {
                     JSONObject journal = new JSONObject(raw);
                     JSONArray steps = journal.optJSONArray("steps");
                     JSONArray statuses = journal.optJSONArray("step_status");
-                    StringBuilder report = new StringBuilder("Bunny Task Journal\\nState: ")
+                    StringBuilder report = new StringBuilder("Bunny Task Journal\nState: ")
                             .append(journal.optString("state", "unknown"))
-                            .append("\\nStarted: ").append(journal.optLong("started_at", 0))
-                            .append("\\n");
+                            .append("\nStarted: ").append(journal.optLong("started_at", 0))
+                            .append("\n");
                     if (steps != null) {
                         for (int i = 0; i < steps.length(); i++) {
                             JSONObject step = steps.optJSONObject(i);
                             String toolName = step == null ? "(invalid step)" : step.optString("tool", step.optString("name", "unknown tool"));
                             String status = statuses == null ? "unknown" : statuses.optString(i, "unknown");
-                            report.append(i + 1).append(". ").append(toolName).append(" — ").append(status).append("\\n");
+                            report.append(i + 1).append(". ").append(toolName).append(" — ").append(status).append("\n");
                         }
                     }
-                    report.append("\\nDiscard explicitly with: discard task journal");
+                    report.append("\nDiscard explicitly with: discard task journal");
                     responseText.setText(report.toString());
                 } catch (Exception e) {
                     responseText.setText("Task journal corrupt/ unreadable आहे. Explicit command 'discard task journal' वापरून साफ कर.");
