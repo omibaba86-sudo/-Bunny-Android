@@ -5,6 +5,7 @@
 const BUNNY_NATIVE_TOOL_SCHEMAS = [
   {type:"function",name:"market_quote",description:"Fetch a provider quote for one stock/index/crypto symbol. Never claim guaranteed real-time.",parameters:{type:"object",properties:{symbol:{type:"string"},asset_type:{type:"string",enum:["auto","crypto","equity","index"]}},required:["symbol"],additionalProperties:false}},
   {type:"function",name:"get_current_time",description:"Return device local date, time, and timezone.",parameters:{type:"object",properties:{},additionalProperties:false}},
+  {type:"function",name:"open_notification_settings",description:"Open Bunny notification settings; user reviews and changes permission.",parameters:{type:"object",properties:{},additionalProperties:false}},
   {type:"function",name:"open_app_settings",description:"Open Android system App info for a package; user reviews changes.",parameters:{type:"object",properties:{package_name:{type:"string",pattern:"^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$"}},required:["package_name"],additionalProperties:false}},
   {type:"function",name:"open_settings",description:"Open Android settings category.",parameters:{type:"object",properties:{category:{type:"string",enum:["general","wifi","bluetooth","location","display","sound","battery","apps","date_time","accessibility","security"]}},additionalProperties:false}},
   {type:"function",name:"open_app",description:"Launch an installed app by name/alias.",parameters:{type:"object",properties:{app_name:{type:"string"}},required:["app_name"],additionalProperties:false}},
