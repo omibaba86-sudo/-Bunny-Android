@@ -763,7 +763,7 @@ public class MainActivity extends AppCompatActivity {
                         "तज्ज्ञाची भूमिका घे. मोठे काम छोटे टप्पे करून प्रत्यक्ष पूर्ण करण्यावर लक्ष दे. ";
                 break;
         }
-        String conversationContext = ChatMemory.buildContext(this);
+        String conversationContext = ChatMemory.buildContext(this, userMessage);
         return common + expert + conversationContext + "\n\nवापरकर्त्याचा प्रश्न: " + userMessage;
     }
 
