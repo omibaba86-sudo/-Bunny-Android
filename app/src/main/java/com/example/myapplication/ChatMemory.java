@@ -158,7 +158,7 @@ public final class ChatMemory {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_FACTS).apply();
     }
 
-    public static void clear(Context context) {
+    public static String exportHistory(Context context) {\n        try {\n            JSONArray history = new JSONArray(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_HISTORY, "[]"));\n            StringBuilder out = new StringBuilder("Bunny Chat Export\\n\\n");\n            for (int i = 0; i < history.length(); i++) {\n                JSONObject item = history.optJSONObject(i);\n                if (item == null) continue;\n                String role = item.optString("role", "");\n                String body = item.optString("content", "").trim();\n                if (body.isEmpty()) continue;\n                out.append("user".equals(role) ? "You: " : "Bunny: ").append(body).append("\\n\\n");\n            }\n            return out.toString();\n        } catch (Exception e) { return "Chat export unavailable."; }\n    }\n\n    public static void clear(Context context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().remove(KEY_HISTORY).apply();
     }
