@@ -1029,6 +1029,17 @@ public class MainActivity extends AppCompatActivity {
      * Executes a bounded, ordered native-tool batch returned by a compatible planner.
      * The existing single-tool Responses API flow remains unchanged.
      */
+    private static final String TASK_JOURNAL = "bunny_task_journal";
+
+    private void saveTaskJournal(JSONObject journal) {
+        getSharedPreferences("bunny_tasks", MODE_PRIVATE).edit()
+                .putString(TASK_JOURNAL, journal.toString()).apply();
+    }
+
+    private void clearTaskJournal() {
+        getSharedPreferences("bunny_tasks", MODE_PRIVATE).edit().remove(TASK_JOURNAL).apply();
+    }
+
     private void handleToolBatch(JSONObject response) {
         String callId = response.optString("call_id", "");
         String previousResponseId = response.optString("previous_response_id", "");
@@ -1040,6 +1051,24 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         final JSONArray safeSteps = steps;
+        final android.content.SharedPreferences taskPrefs = getSharedPreferences("bunny_tasks", MODE_PRIVATE);
+        String existingJournal = taskPrefs.getString(TASK_JOURNAL, "");
+        if (!existingJournal.isEmpty()) {
+            showError("मागील multi-step task अजून unresolved आहे. सुरक्षिततेसाठी नवीन batch रोखला. Task review/clear केल्यावर पुन्हा प्रयत्न करा.");
+            return;
+        }
+        JSONObject journal = new JSONObject();
+        try {
+            journal.put("call_id", callId);
+            journal.put("previous_response_id", previousResponseId);
+            journal.put("steps", safeSteps);
+            journal.put("state", "running");
+            journal.put("started_at", System.currentTimeMillis());
+            JSONArray statuses = new JSONArray();
+            for (int j = 0; j < safeSteps.length(); j++) statuses.put("pending");
+            journal.put("step_status", statuses);
+            saveTaskJournal(journal);
+        } catch (Exception ignored) {}
         responseText.setText("Bunny multi-step plan चालवत आहे (" + steps.length() + " steps)... 🤖");
         speak("Bunny multi-step task सुरू करत आहे");
         new Thread(() -> {
@@ -1071,6 +1100,11 @@ public class MainActivity extends AppCompatActivity {
                 if (args == null) args = new JSONObject();
                 String outcome;
                 try {
+                    JSONArray statuses = journal.optJSONArray("step_status");
+                    if (statuses != null) statuses.put(i, "in_flight");
+                    journal.put("state", "running");
+                    journal.put("current_step", i + 1);
+                    saveTaskJournal(journal);
                     if (tool.trim().isEmpty()) outcome = "Rejected: missing tool name";
                     else outcome = toolEngine.execute(tool, args);
                 } catch (Exception e) {
@@ -1089,12 +1123,19 @@ public class MainActivity extends AppCompatActivity {
                     item.put("status", failed ? "failed" : "completed");
                     results.put(item);
                 } catch (Exception ignored) {}
+                try {
+                    JSONArray statuses = journal.optJSONArray("step_status");
+                    if (statuses != null) statuses.put(i, failed ? "failed" : "completed");
+                    journal.put("last_result", outcome == null ? "null" : outcome);
+                    saveTaskJournal(journal);
+                } catch (Exception ignored) {}
                 if (failed) {
                     haltedAfterFailure = true;
                     haltReason = outcome == null ? "Tool returned null" : outcome;
                 }
             }
             String combined = "Ordered native tool batch results (JSON): " + results.toString();
+            try { journal.put("state", "awaiting_backend"); journal.put("results", results); saveTaskJournal(journal); } catch (Exception ignored) {}
             mainHandler.post(() -> sendToolResultToAI(callId, previousResponseId, combined));
         }).start();
     }
