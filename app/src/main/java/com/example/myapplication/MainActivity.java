@@ -554,8 +554,13 @@ public class MainActivity extends AppCompatActivity {
                     .matcher(text.substring(waPos));
             if (toMatcher.find()) recipient = toMatcher.group(1).trim();
         }
-        if (recipient == null || recipient.isEmpty()) return false;
-        recipient = recipient.replaceAll("(?iu)^(?:please|मला|भाऊ|bunny)\\s+", "").trim();
+        if (recipient == null || recipient.isEmpty()) {
+            // A WhatsApp send request must not fall through to an AI text-only promise.
+            responseText.setText("WhatsApp command ओळखला, पण recipient/contact नाव स्पष्ट parse झाले नाही. Contact चे नाव सुरुवातीला बोला: 'Tanu ला WhatsApp वर ...'");
+            speak("Contact नाव स्पष्ट समजलं नाही");
+            return true;
+        }
+        recipient = recipient.replaceAll("(?iu)^(?:please|मला|भाऊ|bunny)\\s+", "").replaceAll("[,:;]+$", "").trim();
 
         String body = null;
         // Prefer quoted text after the WhatsApp keyword, regardless of whether
