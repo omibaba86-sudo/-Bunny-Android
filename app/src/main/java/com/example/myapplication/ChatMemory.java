@@ -41,9 +41,9 @@ public final class ChatMemory {
             StringBuilder memory = new StringBuilder();
             for (int i = 0; i < facts.length(); i++) {
                 String fact = facts.optString(i, "").trim();
-                if (!fact.isEmpty()) memory.append("- ").append(fact).append("\\n");
+                if (!fact.isEmpty()) memory.append("- ").append(fact).append("\n");
             }
-            if (memory.length() > 0) out.insert(0, "User-approved long-term memory:\\n" + memory + "\\n");
+            if (memory.length() > 0) out.insert(0, "User-approved long-term memory:\n" + memory + "\n");
             if (out.length() == 0) return "";
             String value = out.toString();
             if (value.length() > MAX_CONTEXT_CHARS) {
@@ -112,8 +112,8 @@ public final class ChatMemory {
         try {
             JSONArray facts = new JSONArray(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_FACTS, "[]"));
             if (facts.length() == 0) return "No saved memories yet.";
-            StringBuilder out = new StringBuilder("Saved memories:\\n");
-            for (int i = 0; i < facts.length(); i++) out.append(i + 1).append(". ").append(facts.optString(i)).append("\\n");
+            StringBuilder out = new StringBuilder("Saved memories:\n");
+            for (int i = 0; i < facts.length(); i++) out.append(i + 1).append(". ").append(facts.optString(i)).append("\n");
             return out.toString();
         } catch (Exception e) { return "Could not read saved memories."; }
     }
