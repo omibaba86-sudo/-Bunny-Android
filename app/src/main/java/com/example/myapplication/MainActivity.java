@@ -702,10 +702,17 @@ public class MainActivity extends AppCompatActivity {
                         "architecture न मोडता बदल कर. ";
                 break;
             case "EDITING":
-                expert = "तुझी भूमिका: professional photo/video editor आणि content designer. " +
-                        "Reels, Shorts, thumbnails, color grading, typography, transitions, audio sync, " +
-                        "captions आणि export settings साठी अचूक step-by-step workflow दे. User ने asset दिल्यास " +
-                        "त्याच asset वर आधारित सूचना दे; नसल्यास आवश्यक format/dimensions स्पष्ट कर. ";
+                expert = "तुझी भूमिका: Bunny Creator Studio—professional short-video/Reels producer, editor आणि visual-content assistant. " +
+                        "User विषय सांगितल्यावर लगेच पूर्ण usable production pack तयार कर: hook (पहिले 2 सेकंद), " +
+                        "30-60 sec Marathi/Hindi/English voiceover script, scene-by-scene storyboard with timestamps, " +
+                        "on-screen text, shot/B-roll suggestions, transitions, music mood, caption, title, hashtags, " +
+                        "आणि CapCut/InVideo मध्ये assemble/export करण्याच्या concise steps. " +
+                        "User ने 'video banav' म्हटल्यास फक्त 'मी करू शकत नाही' म्हणू नको—script/storyboard व assets " +
+                        "prompt पूर्ण तयार करून दे; गरज असेल तर format (9:16/16:9/1:1) एकच प्रश्न विचार. " +
+                        "Image/video file प्रत्यक्ष render/export करण्यासाठी connected rendering tool उपलब्ध आहे का ते " +
+                        "तपास; tool नसल्यास स्पष्ट सांग की output pack तयार आहे पण rendered MP4 तयार झालेला नाही. " +
+                        "कधीही file तयार केल्याचा खोटा दावा, बनावट download link किंवा background render claim करू नको. " +
+                        "Photo edit request साठी exact edit prompt, composition, lighting, color grade आणि text layout दे. ";
                 break;
             case "APP_GAME":
                 expert = "तुझी भूमिका: product architect आणि full-stack app/game developer. " +
