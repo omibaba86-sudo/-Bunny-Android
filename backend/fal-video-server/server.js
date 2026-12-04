@@ -75,7 +75,7 @@ async function generate(topic, style) {
 }
 const server = http.createServer(async (req, res) => {
   let pathname = "/";
-  try { pathname = new URL(req.url || "/", "http://localhost").pathname; pathname = pathname.replace(/\\/+$/, "") || "/"; } catch (_) {}
+  try { pathname = new URL(req.url || "/", "http://localhost").pathname; pathname = pathname.replace(/\/+$/, "") || "/"; } catch (_) {}
   if (req.method === "GET" && (pathname === "/" || pathname === "/health")) return json(res, 200, { ok: true, service: "Bunny-AI fal video backend", provider: "fal.ai", model: MODEL, health: "/health", generate: "POST /generate-daily-reel" });
   if (req.method !== "POST" || pathname !== "/generate-daily-reel") return json(res, 404, { error: "Not found" });
   if (!FAL_KEY || !BUNNY_API_TOKEN) return json(res, 503, { error: "Server secrets are not configured" });
