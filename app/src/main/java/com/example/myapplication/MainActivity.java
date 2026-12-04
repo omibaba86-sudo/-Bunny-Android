@@ -20,6 +20,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import io.noties.markwon.Markwon;
+
 import org.json.JSONObject;
 import org.json.JSONArray;
 
@@ -67,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
      */
 
     private TextView responseText;
+    private Markwon markdownRenderer;
     private EditText messageInput;
     private Button voiceButton;
     private Button sendButton;
@@ -141,6 +144,7 @@ public class MainActivity extends AppCompatActivity {
 
         responseText =
                 findViewById(R.id.responseText);
+        markdownRenderer = Markwon.create(this);
 
         messageInput =
                 findViewById(R.id.messageInput);
@@ -1982,14 +1986,21 @@ public class MainActivity extends AppCompatActivity {
         if (editingModeButton != null) editingModeButton.setEnabled(true);
         if (creatorModeButton != null) creatorModeButton.setEnabled(true);
 
-        responseText.setText(
-                finalAnswer
-        );
+        // Render backend Markdown as formatted text instead of exposing raw markers.
+        if (markdownRenderer != null) {
+            markdownRenderer.setMarkdown(responseText, finalAnswer);
+        } else {
+            responseText.setText(finalAnswer);
+        }
 
-
-        speak(
-                finalAnswer
-        );
+        // Keep spoken output natural by removing common Markdown syntax.
+        String spokenAnswer = finalAnswer
+                .replaceAll("(?m)^\\s{0,3}#{1,6}\\s*", "")
+                .replaceAll("\\*\\*(.*?)\\*\\*", "$1")
+                .replaceAll("(?<!\\*)\\*(?!\\*)(.*?)\\*(?!\\*)", "$1")
+                .replaceAll("`([^`]+)`", "$1")
+                .replaceAll("(?m)^\\s*[-*+]\\s+", "");
+        speak(spokenAnswer);
     }
 
 
