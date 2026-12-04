@@ -18,13 +18,13 @@ function auth(req) {
   return BUNNY_API_TOKEN.length >= 24 && supplied.length === BUNNY_API_TOKEN.length &&
     require("crypto").timingSafeEqual(Buffer.from(supplied), Buffer.from(BUNNY_API_TOKEN));
 }
-function makePrompt(topic, style) {
+function makePrompt(topic, style, language) {
   return [
     "Create a polished vertical 9:16 cinematic social-media reel, exactly 6 seconds.",
     "Topic: " + topic + ".",
     "Style: " + style + ".",
     "Show a coherent visual moment with expressive camera movement, realistic lighting, detailed visuals and clean composition.",
-    "Audio: natural-sounding spoken Marathi voiceover relevant to the topic, with subtle suitable background music; no English speech.",
+    "Audio: natural-sounding spoken " + language + " voiceover relevant to the topic, with subtle suitable background music; avoid other spoken languages.",
     "Do not add logos, watermarks, subtitles with misspelled text, or UI elements."
   ].join(" ");
 }
@@ -33,14 +33,14 @@ async function falFetch(url, options = {}) {
   for (const [name, value] of Object.entries(options.headers || {})) {
     if (value !== undefined && value !== null) headers[name] = value;
   }
-  if (options.method !== "GET" && options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.method === "POST" && options.body !== undefined) headers["Content-Type"] = "application/json";
   return fetch(url, { ...options, headers });
 }
-async function generate(topic, style) {
+async function generate(topic, style, language) {
   const submit = await falFetch(QUEUE + "/" + MODEL, {
     method: "POST",
     body: JSON.stringify({
-      prompt: makePrompt(topic, style),
+      prompt: makePrompt(topic, style, language),
       aspect_ratio: "9:16",
       resolution: "480P",
       duration: 6,
@@ -59,12 +59,12 @@ async function generate(topic, style) {
   const started = Date.now();
   while (Date.now() - started < MAX_WAIT_MS) {
     await new Promise(resolve => setTimeout(resolve, POLL_MS));
-    const statusRes = await falFetch(QUEUE + "/" + MODEL + "/requests/" + encodeURIComponent(id) + "/status", { method: "GET", headers: { "Content-Type": undefined } });
+    const statusRes = await falFetch(QUEUE + "/" + MODEL + "/requests/" + encodeURIComponent(id) + "/status");
     const status = await statusRes.json().catch(() => ({}));
     if (!statusRes.ok) throw new Error(status.detail || "fal status check failed");
-    if (status.status === "FAILED") throw new Error("fal video generation failed");
+    if (status.status === "FAILED") throw new Error(status.error || status.detail || "fal video generation failed");
     if (status.status === "COMPLETED") {
-      const resultRes = await falFetch(QUEUE + "/" + MODEL + "/requests/" + encodeURIComponent(id), { method: "GET", headers: { "Content-Type": undefined } });
+      const resultRes = await falFetch(QUEUE + "/" + MODEL + "/requests/" + encodeURIComponent(id));
       const result = await resultRes.json().catch(() => ({}));
       if (!resultRes.ok) throw new Error("fal result fetch failed");
       const videoUrl = result.video && result.video.url;
@@ -76,22 +76,24 @@ async function generate(topic, style) {
   e.status = 504;
   throw e;
 }
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => {
   let pathname = "/";
-  try { pathname = new URL(req.url || "/", "http://localhost").pathname; pathname = pathname.replace(/\/+$/, "") || "/"; } catch (_) {}
+  try { pathname = new URL(req.url || "/", "http://localhost").pathname; pathname = pathname.replace(/\\/+$/, "") || "/"; } catch (_) {}
   if (req.method === "GET" && (pathname === "/" || pathname === "/health")) return json(res, 200, { ok: true, service: "Bunny-AI fal video backend", provider: "fal.ai", model: MODEL, health: "/health", generate: "POST /generate-daily-reel" });
   if (req.method !== "POST" || pathname !== "/generate-daily-reel") return json(res, 404, { error: "Not found" });
   if (!FAL_KEY || !BUNNY_API_TOKEN) return json(res, 503, { error: "Server secrets are not configured" });
   if (!auth(req)) return json(res, 401, { error: "Unauthorized" });
+
   let raw = "";
   let tooLarge = false;
   req.on("data", chunk => {
-    if (tooLarge) return; // Keep draining, but never buffer beyond the configured limit.
-    raw += chunk;
-    if (Buffer.byteLength(raw, "utf8") > 12000) {
+    if (tooLarge) return;
+    if (Buffer.byteLength(raw, "utf8") + chunk.length > 12000) {
       tooLarge = true;
       raw = "";
+      return;
     }
+    raw += chunk;
   });
   req.on("end", async () => {
     if (tooLarge) return json(res, 413, { error: "Request body exceeds 12 KB limit" });
@@ -99,8 +101,9 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse(raw || "{}");
       const topic = String(body.topic || "").trim().slice(0, 500);
       if (topic.length < 3) return json(res, 400, { error: "Topic must contain at least 3 characters" });
-      const style = String(body.style || "emotional cinematic").slice(0, 100);
-      const result = await generate(topic, style);
+      const style = String(body.style || "emotional cinematic").trim().slice(0, 100) || "emotional cinematic";
+      const language = String(body.language || "Marathi").trim().slice(0, 40) || "Marathi";
+      const result = await generate(topic, style, language);
       return json(res, 200, result);
     } catch (e) {
       console.error("reel generation error:", e.message);
