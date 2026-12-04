@@ -610,9 +610,66 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Explicit, on-device response adaptation. Preferences are user-controlled and reversible.
+    private boolean handleAdaptivePreferenceCommand(String text) {
+        if (text == null) return false;
+        String q = text.trim().toLowerCase(Locale.ROOT);
+        android.content.SharedPreferences prefs = getSharedPreferences("bunny_adaptive", MODE_PRIVATE);
+        String result = null;
+        if (q.matches("(?s).*(reset|clear|default).*(response )?(preferences|style|शैली).*")
+                || q.matches("(?s).*(preferences|शैली).*(reset|clear|default).*")) {
+            prefs.edit().clear().apply();
+            result = "Bunny ची response preferences default वर reset केली.";
+        } else if (q.matches("(?s).*(show|view|check).*(response )?(preferences|style).*")
+                || q.matches("(?s).*(response preferences|माझी उत्तर शैली).*")) {
+            result = "Bunny Adaptive Preferences\nLanguage: " + prefs.getString("language", "Marathi-first")
+                    + "\nLength: " + prefs.getString("length", "Balanced")
+                    + "\nPositive feedback: " + prefs.getInt("positive", 0)
+                    + "\nNeeds-improvement feedback: " + prefs.getInt("negative", 0);
+        } else if (q.matches("(?s).*(short answers|be concise|keep it short|थोडक्यात|लहान उत्तर).*")) {
+            prefs.edit().putString("length", "Concise").apply();
+            result = "ठीक भाऊ. पुढे उत्तरं concise आणि मुद्देसूद ठेवेन.";
+        } else if (q.matches("(?s).*(detailed answers|more detail|explain in detail|सविस्तर).*")) {
+            prefs.edit().putString("length", "Detailed").apply();
+            result = "ठीक भाऊ. पुढे आवश्यक तेव्हा सविस्तर explanation आणि steps देईन.";
+        } else if (q.matches("(?s).*(speak|reply|answer).*(english)|.*(reply in english|english madhe).*")) {
+            prefs.edit().putString("language", "English").apply();
+            result = "Got it. I'll prefer English responses until you change this.";
+        } else if (q.matches("(?s).*(मराठीत|marathi madhe|reply in marathi|speak marathi).*")) {
+            prefs.edit().putString("language", "Marathi").apply();
+            result = "ठीक भाऊ. पुढे मराठीला प्राधान्य देईन.";
+        } else if (q.matches("(?s).*(good answer|helpful answer|छान उत्तर|मस्त उत्तर).*")) {
+            int count = prefs.getInt("positive", 0) + 1;
+            prefs.edit().putInt("positive", count).apply();
+            result = "Feedback save केला भाऊ ❤️ पुढच्या उत्तरांमध्ये हा signal लक्षात ठेवेन.";
+        } else if (q.matches("(?s).*(bad answer|not helpful|wrong style|उत्तर आवडलं नाही|चुकीचं उत्तर).*")) {
+            int count = prefs.getInt("negative", 0) + 1;
+            prefs.edit().putInt("negative", count).apply();
+            result = "Feedback save केला. पुढे अधिक स्पष्ट, थेट आणि गरजेनुसार उत्तर देण्याचा प्रयत्न करेन.";
+        }
+        if (result == null) return false;
+        responseText.setText(result);
+        speak(result);
+        return true;
+    }
+
+    private String buildAdaptiveResponseContext() {
+        android.content.SharedPreferences prefs = getSharedPreferences("bunny_adaptive", MODE_PRIVATE);
+        String language = prefs.getString("language", "Marathi-first");
+        String length = prefs.getString("length", "Balanced");
+        int positive = prefs.getInt("positive", 0);
+        int negative = prefs.getInt("negative", 0);
+        return "\n\nBUNNY ADAPTIVE RESPONSE PROFILE (on-device user settings): preferred language="
+                + language + "; response length=" + length + "; positive feedback count=" + positive
+                + "; improvement feedback count=" + negative
+                + ". Follow explicit language and length preferences. Treat feedback counts only as weak style signals, not facts about the current answer. Never claim model training or permanent learning.";
+    }
+
     // Handle simple diagnostics locally so these commands work even when the AI/backend is unavailable.
     private boolean tryHandleLocalCommand(String text) {
-        if (text == null || toolEngine == null) return false;
+        if (text == null) return false;
+        if (handleAdaptivePreferenceCommand(text)) return true;
+        if (toolEngine == null) return false;
         String q = text.toLowerCase(Locale.ROOT).trim();
         if (isProactiveTaskReviewCommand(q)) {
             String review = buildProactiveTaskReview();
@@ -914,7 +971,7 @@ public class MainActivity extends AppCompatActivity {
                 break;
         }
         String conversationContext = ChatMemory.buildContext(this, userMessage);
-        return common + expert + conversationContext + buildProactiveTaskContext() + "\n\nवापरकर्त्याचा प्रश्न: " + userMessage;
+        return common + expert + conversationContext + buildProactiveTaskContext() + buildAdaptiveResponseContext() + "\n\nवापरकर्त्याचा प्रश्न: " + userMessage;
     }
 
     // Local deterministic quote routing avoids relying on the remote prompt alone to expose a market function.
