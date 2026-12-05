@@ -3,6 +3,8 @@ package com.example.myapplication;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.ContentResolver;
 import android.graphics.Bitmap;
@@ -40,6 +42,7 @@ public class ReelMakerActivity extends Activity {
     private EditText topicInput;
     private final ArrayList<Uri> pickedImages = new ArrayList<>();
     private boolean rendering = false;
+    private Uri lastGalleryUri;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -53,6 +56,8 @@ public class ReelMakerActivity extends Activity {
         info.setTextColor(0xFFDCE4FF); info.setTextSize(15); info.setPadding(0,16,0,18); root.addView(info);
         topicInput=new EditText(this); topicInput.setSingleLine(false); topicInput.setMinLines(2); topicInput.setHint("Reel चा विषय लिहा (उदा. एकतर्फी प्रेमाची गोष्ट)"); topicInput.setTextColor(0xFFFFFFFF); topicInput.setHintTextColor(0xFF9AA8C7); root.addView(topicInput);
         button("🚀 विषयावरून AI Reel तयार करा",root).setOnClickListener(v->generateTopicReel());
+        button("💘 Smart Reel Package + Free MP4",root).setOnClickListener(v->showSmartReelPackage());
+        button("📲 Instagram वर Share latest Reel",root).setOnClickListener(v->shareLatestReel());
         button("🖼️ फोटो निवडा (1–10)",root).setOnClickListener(v->pickImages());
         button("🎞️ Instagram Reel (photos + cinematic text)",root).setOnClickListener(v->renderLocalReel());
         button("🆓 Topic Text Reel (Free MP4)",root).setOnClickListener(v->renderTextReel());
@@ -164,18 +169,75 @@ public class ReelMakerActivity extends Activity {
         new Thread(()->{String result;try{
             File dir=new File(getExternalFilesDir(Environment.DIRECTORY_MOVIES),"Bunny");if(!dir.exists()&&!dir.mkdirs())throw new Exception("Output folder create failed");
             File out=new File(dir,"BunnyFreeReel_"+System.currentTimeMillis()+".mp4");renderTextCard(out,topic);Uri gallery=publishVideoToGallery(out);
-            result="✅ FREE MP4 तयार आणि Gallery मध्ये save!\\n"+gallery+"\\nMovies/Bunny — no API/credits, silent.";
+            lastGalleryUri=gallery; result="✅ FREE MP4 तयार आणि Gallery मध्ये save!\\n"+gallery+"\\nMovies/Bunny — no API/credits, silent.";
         }catch(Exception e){result="❌ Free render failed: "+e.getClass().getSimpleName()+" — "+e.getMessage();}
         final String msg=result;runOnUiThread(()->{rendering=false;status.setText(msg);Toast.makeText(this,msg.startsWith("✅")?"Free MP4 तयार":"Render failed",Toast.LENGTH_LONG).show();});}).start();
     }
     private void renderTextCard(File output,String topic)throws Exception{
-        final int W=720,H=1280,FPS=24,FRAMES=240;MediaRecorder mr=new MediaRecorder();
-        mr.setVideoSource(MediaRecorder.VideoSource.SURFACE);mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);mr.setVideoEncoder(MediaRecorder.VideoEncoder.H264);mr.setVideoSize(W,H);mr.setVideoFrameRate(FPS);mr.setVideoEncodingBitRate(3000000);mr.setOutputFile(output.getAbsolutePath());mr.prepare();Surface surface=mr.getSurface();mr.start();boolean stopped=false;
-        try{Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setColor(0xFFFFFFFF);p.setTextSize(48);p.setTypeface(android.graphics.Typeface.create("sans-serif-medium",1));Paint small=new Paint(Paint.ANTI_ALIAS_FLAG);small.setColor(0xFFFFC5DA);small.setTextSize(28);small.setTypeface(android.graphics.Typeface.create("sans-serif",0));
-            for(int f=0;f<FRAMES;f++){Canvas c=surface.lockCanvas(null);try{int shift=(f/24)%3;int[] bg={0xFF17132F,0xFF102A35,0xFF32182B};c.drawColor(bg[shift]);Paint glow=new Paint(Paint.ANTI_ALIAS_FLAG);glow.setColor(0x223FA9F5);c.drawCircle(360,220+(f%24)*2,260,glow);c.drawRect(52,410,668,870,new Paint());
-                String[] words=topic.split("\\\\s+");java.util.ArrayList<String> lines=new java.util.ArrayList<>();String line="";for(String word:words){String test=line.isEmpty()?word:line+" "+word;if(p.measureText(test)>560&&!line.isEmpty()){lines.add(line);line=word;}else line=test;}if(!line.isEmpty())lines.add(line);float y=590-(lines.size()*30);for(String ln:lines){c.drawText(ln,Math.max(48,(W-p.measureText(ln))/2),y,p);y+=65;}c.drawText("❤️  SAVE • SHARE • FEEL",170,960,small);c.drawText("BUNNY REELS",245,1120,small);
-            }finally{surface.unlockCanvasAndPost(c);}Thread.sleep(1000/FPS);}mr.stop();stopped=true;
+        final int W=720,H=1280,FPS=24,FRAMES=360;
+        MediaRecorder mr=new MediaRecorder();
+        mr.setVideoSource(MediaRecorder.VideoSource.SURFACE);mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+        mr.setVideoEncoder(MediaRecorder.VideoEncoder.H264);mr.setVideoSize(W,H);mr.setVideoFrameRate(FPS);
+        mr.setVideoEncodingBitRate(3500000);mr.setOutputFile(output.getAbsolutePath());mr.prepare();
+        Surface surface=mr.getSurface();mr.start();boolean stopped=false;
+        String[] headlines={"थांब… हे तुझ्यासाठी ❤️","काही भावना सांगता येत नाहीत…","कधी कधी silence सुद्धा प्रेम असतं","तुझी story काय? Comment कर 💌"};
+        String[] subtitles={topic,"मनात खूप… ओठांवर काहीच नाही","खरं प्रेम अपेक्षा नाही, भावना असतं","Save कर • त्या special व्यक्तीला share कर"};
+        int[] bg={0xFF25152D,0xFF102832,0xFF321827,0xFF1B203A};
+        try{
+            Paint title=new Paint(Paint.ANTI_ALIAS_FLAG);title.setColor(0xFFFFFFFF);title.setTextSize(46);
+            title.setTypeface(android.graphics.Typeface.create("sans-serif-medium",1));title.setShadowLayer(7,2,3,0xFF000000);
+            Paint sub=new Paint(Paint.ANTI_ALIAS_FLAG);sub.setColor(0xFFFFC5DA);sub.setTextSize(31);
+            Paint brand=new Paint(Paint.ANTI_ALIAS_FLAG);brand.setColor(0xCCFFFFFF);brand.setTextSize(24);
+            Paint glow=new Paint(Paint.ANTI_ALIAS_FLAG);glow.setColor(0x223FA9F5);
+            for(int f=0;f<FRAMES;f++){
+                int scene=Math.min(3,f/(FRAMES/4));Canvas c=surface.lockCanvas(null);
+                try{
+                    c.drawColor(bg[scene]);float pulse=1f+(float)Math.sin(f*0.025)*0.025f;
+                    c.save();c.scale(pulse,pulse,W/2f,H/2f);c.drawCircle(360,250,270,glow);c.restore();
+                    c.drawRoundRect(48,400,672,890,34,34,new Paint(){ {setColor(0x44101018);} });
+                    drawWrapped(c,headlines[scene],title,80,570,560,66);
+                    drawWrapped(c,subtitles[scene],sub,80,730,560,52);
+                    c.drawText("♡  SAVE  •  SHARE  •  FEEL",170,1010,brand);
+                    c.drawText("BUNNY REEL STUDIO",205,1150,brand);
+                }finally{surface.unlockCanvasAndPost(c);}
+                Thread.sleep(1000/FPS);
+            }
+            mr.stop();stopped=true;
         }finally{surface.release();mr.release();if(!stopped&&output.exists())output.delete();}
+    }
+    private void drawWrapped(Canvas canvas,String text,Paint paint,float x,float y,float maxWidth,float lineHeight){
+        String[] words=text.split("\\s+");String line="";java.util.ArrayList<String> lines=new java.util.ArrayList<>();
+        for(String word:words){String test=line.isEmpty()?word:line+" "+word;
+            if(paint.measureText(test)>maxWidth&&!line.isEmpty()){lines.add(line);line=word;}else line=test;}
+        if(!line.isEmpty())lines.add(line);float start=y-(lines.size()-1)*lineHeight/2f;
+        for(String item:lines){canvas.drawText(item,Math.max(x,(720-paint.measureText(item))/2f),start,paint);start+=lineHeight;}
+    }
+    private void showSmartReelPackage(){
+        String topic=topicInput.getText().toString().trim();if(topic.length()<3){topic="एकतर्फी प्रेम";topicInput.setText(topic);}
+        String pack="BUNNY SMART ROMANTIC REEL PACKAGE\\nTopic: "+topic+
+          "\\n\\nHOOK (0-3s): थांब… हे तुझ्यासाठी ❤️"+
+          "\\nSCENE 1 (0-4s): मनात खूप… ओठांवर काहीच नाही"+
+          "\\nSCENE 2 (4-8s): काही भावना सांगता येत नाहीत…"+
+          "\\nSCENE 3 (8-12s): खरं प्रेम शांत असलं तरी खरं असतं"+
+          "\\nLOOP/CTA (12-15s): तुझी story काय? Comment कर 💌"+
+          "\\n\\nVISUAL: vertical 9:16, realistic Indian romantic cinematic, rainy window, soft pink/blue lighting, natural expressions, gentle camera push-in, no watermark, no AI-looking faces"+
+          "\\nAUDIO: soft romantic piano/lofi 75-85 BPM; use an Instagram rising audio if available"+
+          "\\nCAPTION: काही भावना शब्दांत नाही… फक्त मनात राहतात. तुझी story comment कर ❤️"+
+          "\\nHASHTAGS: #RomanticReels #LoveShayari #OneSidedLove #HeartTouching #MarathiReels #CoupleReels #DilKiBaat";
+        new AlertDialog.Builder(this).setTitle("Smart Reel Package")
+          .setMessage(pack).setPositiveButton("Copy Package",(d,w)->{
+            ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("Bunny Reel Package",pack));
+            Toast.makeText(this,"Hook, scenes, caption, prompt copied!",Toast.LENGTH_LONG).show();
+          }).setNeutralButton("Create 15-sec MP4",(d,w)->renderTextReel())
+          .setNegativeButton("Close",null).show();
+    }
+    private void shareLatestReel(){
+        Uri uri=lastGalleryUri;if(uri==null){Toast.makeText(this,"आधी Reel generate कर भाऊ.",Toast.LENGTH_LONG).show();return;}
+        Intent share=new Intent(Intent.ACTION_SEND);share.setType("video/mp4");share.putExtra(Intent.EXTRA_STREAM,uri);
+        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        share.putExtra(Intent.EXTRA_TEXT,"Made with Bunny Reel Studio ❤️");
+        startActivity(Intent.createChooser(share,"Share Reel to Instagram"));
     }
     private void generateNow(){generateTopicReel();}
     private void startDaily(){if(!endpointConfigured()){configureEndpoint();Toast.makeText(this,"Auto AI-Reel साठी HTTPS backend आवश्यक.",Toast.LENGTH_LONG).show();return;}PeriodicWorkRequest req=new PeriodicWorkRequest.Builder(DailyReelWorker.class,24,TimeUnit.HOURS).setConstraints(networkConstraints()).build();WorkManager.getInstance(this).enqueueUniquePeriodicWork("bunny_daily_reel_periodic",androidx.work.ExistingPeriodicWorkPolicy.UPDATE,req);Toast.makeText(this,"Daily schedule चालू.",Toast.LENGTH_LONG).show();updateStatus();}
