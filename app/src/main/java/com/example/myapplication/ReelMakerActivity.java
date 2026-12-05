@@ -212,23 +212,45 @@ public class ReelMakerActivity extends Activity {
         if(!line.isEmpty())lines.add(line);float start=y-(lines.size()-1)*lineHeight/2f;
         for(String item:lines){canvas.drawText(item,Math.max(x,(720-paint.measureText(item))/2f),start,paint);start+=lineHeight;}
     }
+    private String buildSmartReelPackage(String topic){
+        String t=topic.toLowerCase(java.util.Locale.ROOT);
+        String hook1="थांब… हे तुझ्यासाठी ❤️",hook2="काही भावना कधी सांगताच येत नाहीत…",hook3="ती online होती… पण माझ्यासाठी नव्हती 💔";
+        String caption="काही भावना शब्दांत नाही… फक्त मनात राहतात. तुझी story comment कर ❤️";
+        String tags="#RomanticReels #LoveShayari #HeartTouching #MarathiReels #OneSidedLove #CoupleReels #DilKiBaat";
+        if(t.contains("break")||t.contains("heart")||t.contains("एकतर्फी")||t.contains("one sided")){
+            hook1="ती online होती… पण माझ्यासाठी नव्हती 💔";hook2="ज्याची वाट पाहतो, तोच reply देत नाही…";hook3="एकतर्फी प्रेम इतकं शांत का असतं?";
+            caption="Reply नाही आला… पण भावना खऱ्या होत्या 💔 तुझा अनुभव सांग.";
+        }else if(t.contains("couple")||t.contains("जोडी")||t.contains("romance")){
+            hook1="तिचं एक smile… आणि माझा पूर्ण दिवस ❤️";hook2="प्रेम मोठ्या गोष्टींत नसतं…";hook3="तुमच्या नात्यातली छोटीशी खास गोष्ट?";
+            caption="छोट्या moments मध्येच मोठं प्रेम असतं ❤️ त्या special व्यक्तीला share कर.";
+            tags="#CoupleReels #RomanticReels #LoveMoments #RelationshipGoals #MarathiReels #CuteCouple #Love";
+        }else if(t.contains("long distance")||t.contains("दूर")||t.contains("distance")){
+            hook1="दूर आहोत… पण मन रोज भेटतं ❤️";hook2="एक call, आणि सगळं ठीक वाटतं…";hook3="Distance प्रेम कमी करू शकतं का?";
+            caption="अंतर फक्त शहरांचं… मनांचं नाही ❤️ तुमच्या person ला पाठव.";
+        }
+        return "BUNNY SMART ROMANTIC REEL PACKAGE\\nTOPIC: "+topic+
+          "\\n\\n3 HOOK OPTIONS (0-3s):\\n1. "+hook1+"\\n2. "+hook2+"\\n3. "+hook3+
+          "\\nSELECTED: "+hook1+
+          "\\n\\n15-SECOND STORYBOARD (9:16):\\n0-3s | Close-up phone/eyes | "+hook1+
+          "\\n3-6s | Rainy window, slow push-in | "+topic+
+          "\\n6-11s | Quiet street / memory moment | भावना शब्दांत नाही…"+
+          "\\n11-15s | Match-cut back to opening | तुझी story? Comment ❤️ (loop)"+
+          "\\n\\nAI VISUAL PROMPT: 15-sec vertical 9:16 realistic cinematic romantic Indian short, "+topic+
+          ", natural human expressions and skin texture, consistent character, subtle emotion, rainy-window reflections, soft blush pink and midnight blue practical lighting, slow gentle camera push-in, authentic location, clean composition, shallow depth of field, crisp 1080x1920, no artificial faces, no extra fingers, no text, no logos, no watermark; four connected shots and seamless loop."+
+          "\\n\\nAUDIO: soft romantic piano/lo-fi, 72-84 BPM, restrained ambience; add a currently rising Instagram audio only after verifying it in Reels audio."+
+          "\\n\\nCAPTION: "+caption+"\\nCTA: Comment your story / share with your person."+
+          "\\nHASHTAGS: "+tags+
+          "\\n\\nGROWTH ACTION: Publish a clear first-frame hook; reply thoughtfully to early comments; review watch time, saves, shares and follows after 24h."+
+          "\\nTREND STATUS: Live trend/audio not verified in this offline package.";
+    }
     private void showSmartReelPackage(){
         String topic=topicInput.getText().toString().trim();if(topic.length()<3){topic="एकतर्फी प्रेम";topicInput.setText(topic);}
-        String pack="BUNNY SMART ROMANTIC REEL PACKAGE\\nTopic: "+topic+
-          "\\n\\nHOOK (0-3s): थांब… हे तुझ्यासाठी ❤️"+
-          "\\nSCENE 1 (0-4s): मनात खूप… ओठांवर काहीच नाही"+
-          "\\nSCENE 2 (4-8s): काही भावना सांगता येत नाहीत…"+
-          "\\nSCENE 3 (8-12s): खरं प्रेम शांत असलं तरी खरं असतं"+
-          "\\nLOOP/CTA (12-15s): तुझी story काय? Comment कर 💌"+
-          "\\n\\nVISUAL: vertical 9:16, realistic Indian romantic cinematic, rainy window, soft pink/blue lighting, natural expressions, gentle camera push-in, no watermark, no AI-looking faces"+
-          "\\nAUDIO: soft romantic piano/lofi 75-85 BPM; use an Instagram rising audio if available"+
-          "\\nCAPTION: काही भावना शब्दांत नाही… फक्त मनात राहतात. तुझी story comment कर ❤️"+
-          "\\nHASHTAGS: #RomanticReels #LoveShayari #OneSidedLove #HeartTouching #MarathiReels #CoupleReels #DilKiBaat";
-        new AlertDialog.Builder(this).setTitle("Smart Reel Package")
-          .setMessage(pack).setPositiveButton("Copy Package",(d,w)->{
+        final String pack=buildSmartReelPackage(topic);
+        new AlertDialog.Builder(this).setTitle("Bunny Smart Reel • "+topic).setMessage(pack)
+          .setPositiveButton("Copy Complete Package",(d,w)->{
             ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
-            cm.setPrimaryClip(ClipData.newPlainText("Bunny Reel Package",pack));
-            Toast.makeText(this,"Hook, scenes, caption, prompt copied!",Toast.LENGTH_LONG).show();
+            cm.setPrimaryClip(ClipData.newPlainText("Bunny Smart Reel Package",pack));
+            Toast.makeText(this,"Complete storyboard, prompts, caption and tags copied!",Toast.LENGTH_LONG).show();
           }).setNeutralButton("Create 15-sec MP4",(d,w)->renderTextReel())
           .setNegativeButton("Close",null).show();
     }
