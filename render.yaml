@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: bunny-fal-video-backend
+    runtime: node
+    plan: starter
+    rootDir: backend/fal-video-server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: FAL_KEY
+        sync: false
+      - key: BUNNY_API_TOKEN
+        sync: false
