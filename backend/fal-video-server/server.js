@@ -3,7 +3,7 @@ const http = require("node:http");
 const PORT = Number(process.env.PORT || 3000);
 const FAL_KEY = process.env.FAL_KEY || "";
 const BUNNY_API_TOKEN = process.env.BUNNY_API_TOKEN || "";
-const MODEL = "minimax/h3-max/text-to-video";\n// Optional fixed avatar reference image URL (HTTPS). Configure as Render env AVATAR_REFERENCE_URL.
+const MODEL = "minimax/h3-max/text-to-video";\n
 const QUEUE = "https://queue.fal.run";
 const MAX_WAIT_MS = 270000;
 const POLL_MS = 4000;
@@ -40,7 +40,7 @@ async function generate(topic, style, language) {
   const submit = await falFetch(QUEUE + "/" + MODEL, {
     method: "POST",
     body: JSON.stringify({
-      prompt: makePrompt(topic, style, language),\n      ...(process.env.AVATAR_REFERENCE_URL && process.env.AVATAR_REFERENCE_URL.startsWith("https://") ? { image_url: process.env.AVATAR_REFERENCE_URL } : {}),
+      prompt: makePrompt(topic, style, language),
       aspect_ratio: "9:16",
       resolution: "480P",
       duration: 6,
