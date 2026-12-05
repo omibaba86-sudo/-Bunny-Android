@@ -3,7 +3,7 @@ const http = require("node:http");
 const PORT = Number(process.env.PORT || 3000);
 const FAL_KEY = process.env.FAL_KEY || "";
 const BUNNY_API_TOKEN = process.env.BUNNY_API_TOKEN || "";
-const MODEL = "minimax/h3-max/text-to-video";
+const MODEL = "minimax/h3-max/text-to-video";\n// Optional fixed avatar reference image URL (HTTPS). Configure as Render env AVATAR_REFERENCE_URL.
 const QUEUE = "https://queue.fal.run";
 const MAX_WAIT_MS = 270000;
 const POLL_MS = 4000;
@@ -20,7 +20,7 @@ function auth(req) {
 }
 function makePrompt(topic, style, language) {
   return [
-    "Create a polished vertical 9:16 cinematic social-media reel, exactly 6 seconds.",
+    "Create a polished vertical 9:16 cinematic social-media reel, exactly 6 seconds. Use a recurring recognizable lead avatar: cute premium anthropomorphic white bunny with soft cream-white fur, expressive large warm brown eyes, small pink nose, upright ears with blush-pink inner fur, subtle rose-gold accessories, and a neat pastel lavender jacket. Preserve this character design and proportions throughout the clip. If an image reference is supplied, treat it as the exact character identity and match it closely.",
     "Topic: " + topic + ".",
     "Style: " + style + ".",
     "Create a premium stylized 3D animated anthropomorphic animal story, matching viral cinematic animal reels: expressive animal characters with human-like posture and gestures, luxurious detailed outfits, emotional facial acting, rich upscale interiors, cinematic depth of field, smooth camera movement, polished family-friendly animation. Keep the lead avatar species, fur color, hairstyle, outfit palette and facial features consistent throughout this single clip. Make the story action clear and visually engaging; avoid still-image slideshow.",
@@ -40,7 +40,7 @@ async function generate(topic, style, language) {
   const submit = await falFetch(QUEUE + "/" + MODEL, {
     method: "POST",
     body: JSON.stringify({
-      prompt: makePrompt(topic, style, language),
+      prompt: makePrompt(topic, style, language),\n      ...(process.env.AVATAR_REFERENCE_URL && process.env.AVATAR_REFERENCE_URL.startsWith("https://") ? { image_url: process.env.AVATAR_REFERENCE_URL } : {}),
       aspect_ratio: "9:16",
       resolution: "480P",
       duration: 6,
