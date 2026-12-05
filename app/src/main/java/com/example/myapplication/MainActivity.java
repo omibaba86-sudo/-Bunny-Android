@@ -1906,11 +1906,22 @@ public class MainActivity extends AppCompatActivity {
             if (responseCode < 200 ||
                     responseCode >= 300) {
 
+                String errorBody = result.toString().trim();
+                // Never dump provider security/challenge HTML into the chat UI.
+                if (errorBody.toLowerCase(Locale.ROOT).contains("<html")
+                        || errorBody.toLowerCase(Locale.ROOT).contains("<!doctype")
+                        || errorBody.toLowerCase(Locale.ROOT).contains("<script")) {
+                    if (responseCode == 403 && WEB_APP_URL.startsWith("https://script.google.com/")) {
+                        errorBody = "Google Apps Script access denied. Check Web App deployment: Execute as owner and access allowed for intended users; redeploy/update the /exec URL.";
+                    } else {
+                        errorBody = "Server returned an HTML security/access page instead of JSON. Check backend deployment permissions.";
+                    }
+                } else if (errorBody.length() > 700) {
+                    errorBody = errorBody.substring(0, 700) + "…";
+                }
+
                 throw new Exception(
-                        "Backend HTTP " +
-                        responseCode +
-                        ": " +
-                        result.toString()
+                        "Backend HTTP " + responseCode + ": " + errorBody
                 );
             }
 
