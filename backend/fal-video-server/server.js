@@ -23,7 +23,7 @@ function makePrompt(topic, style, language) {
     "Create a polished vertical 9:16 cinematic social-media reel, exactly 6 seconds.",
     "Topic: " + topic + ".",
     "Style: " + style + ".",
-    "Show a coherent visual moment with expressive camera movement, realistic lighting, detailed visuals and clean composition.",
+    "Create a premium stylized 3D animated anthropomorphic animal story, matching viral cinematic animal reels: expressive animal characters with human-like posture and gestures, luxurious detailed outfits, emotional facial acting, rich upscale interiors, cinematic depth of field, smooth camera movement, polished family-friendly animation. Keep the lead avatar species, fur color, hairstyle, outfit palette and facial features consistent throughout this single clip. Make the story action clear and visually engaging; avoid still-image slideshow.",
     "Audio: natural-sounding spoken " + language + " voiceover relevant to the topic, with subtle suitable background music; avoid other spoken languages.",
     "Do not add logos, watermarks, subtitles with misspelled text, or UI elements."
   ].join(" ");
