@@ -79,7 +79,7 @@ async function generate(topic, style, language) {
 const server = http.createServer((req, res) => {
   let pathname = "/";
   try { pathname = new URL(req.url || "/", "http://localhost").pathname; pathname = pathname.replace(/\/+$/, "") || "/"; } catch (_) {}
-  if (req.method === "GET" && (pathname === "/" || pathname === "/health")) return json(res, 200, { ok: true, service: "Bunny-AI fal video backend", provider: "fal.ai", model: MODEL, health: "/health", generate: "POST /generate-daily-reel" });
+  if (req.method === "GET" && (pathname === "/" || pathname === "/health")) {\n    const missing = [];\n    if (!FAL_KEY) missing.push("FAL_KEY");\n    if (BUNNY_API_TOKEN.length < 24) missing.push("BUNNY_API_TOKEN (minimum 24 characters)");\n    return json(res, 200, { ok: true, ready: missing.length === 0, service: "Bunny-AI fal video backend", provider: "fal.ai", model: MODEL, configured: { fal_key: Boolean(FAL_KEY), bunny_token: BUNNY_API_TOKEN.length >= 24 }, missing, health: "/health", generate: "POST /generate-daily-reel" });\n  }
   if (req.method !== "POST" || pathname !== "/generate-daily-reel") return json(res, 404, { error: "Not found" });
   if (!FAL_KEY || !BUNNY_API_TOKEN) return json(res, 503, { error: "Server secrets are not configured" });
   if (!auth(req)) return json(res, 401, { error: "Unauthorized" });
