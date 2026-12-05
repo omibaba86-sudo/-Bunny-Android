@@ -3,8 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:background="#080D18">
+    android:padding="18dp"
+    android:background="#080D18"
+    android:fontFamily="sans">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,11 +16,11 @@
         android:paddingBottom="8dp">
 
         <TextView
-            android:layout_width="48dp"
+            android:layout_width="52dp"
             android:layout_height="48dp"
             android:gravity="center"
             android:text="🐰"
-            android:textSize="28sp"
+            android:textSize="27sp"
             android:background="@drawable/bunny_avatar" />
 
         <LinearLayout
@@ -35,8 +36,9 @@
                 android:layout_height="wrap_content"
                 android:text="BUNNY AI"
                 android:textColor="#F4F6FF"
-                android:textSize="24sp"
+                android:textSize="23sp"
                 android:textStyle="bold"
+                android:fontFamily="sans"
                 android:letterSpacing="0.06" />
 
             <TextView
@@ -44,7 +46,8 @@
                 android:layout_height="wrap_content"
                 android:text="तुझा Smart Personal Assistant"
                 android:textColor="#9BA8C4"
-                android:textSize="13sp" />
+                android:textSize="11sp"
+                android:fontFamily="sans" />
         </LinearLayout>
 
         <TextView
@@ -60,18 +63,19 @@
         android:id="@+id/modeStatusText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:padding="12dp"
+        android:layout_marginTop="6dp"
+        android:padding="10dp"
         android:background="@drawable/bunny_panel"
         android:text="AUTO • सर्व विषयांसाठी Smart Mode"
         android:textColor="#DCE4FF"
-        android:textSize="13sp"
-        android:textStyle="bold" />
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:fontFamily="sans" />
 
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="8dp"
         android:scrollbars="none"
         android:fillViewport="false">
 
@@ -83,7 +87,7 @@
             <Button
                 android:id="@+id/autoModeButton"
                 android:layout_width="wrap_content"
-                android:layout_height="44dp"
+                android:layout_height="40dp"
                 android:layout_marginEnd="6dp"
                 android:text="✨ AUTO"
                 android:textAllCaps="false"
@@ -139,8 +143,8 @@
     <Button
         android:id="@+id/advancedToolsButton"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="8dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="6dp"
         android:text="🧠 BUNNY ADVANCED CONTROL • Device tools"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
@@ -171,8 +175,8 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:layout_marginBottom="7dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="6dp"
         android:text="तुझं काम सांग, Bunny सुरू आहे"
         android:textColor="#AAB7D2"
         android:textSize="13sp" />
@@ -192,8 +196,9 @@
             android:minHeight="180dp"
             android:text="नमस्कार भाऊ! 👋&#10;&#10;मी Bunny आहे. Trading, Coding, Editing किंवा App/Game तयार करायचं असेल तर सांग. आपण step-by-step करूया."
             android:textColor="#F0F3FF"
-            android:textSize="16sp"
-            android:lineSpacingExtra="5dp"
+            android:textSize="15sp"
+            android:fontFamily="sans"
+            android:lineSpacingExtra="4dp"
             android:padding="14dp" />
     </ScrollView>
 
@@ -201,7 +206,7 @@
         android:id="@+id/messageInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="54dp"
+        android:minHeight="52dp"
         android:layout_marginTop="12dp"
         android:hint="भाऊ, काय तयार करायचं किंवा शिकायचं?"
         android:textColor="#FFFFFF"
