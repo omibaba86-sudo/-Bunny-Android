@@ -180,8 +180,21 @@ public class ReelMakerActivity extends Activity {
         mr.setVideoEncoder(MediaRecorder.VideoEncoder.H264);mr.setVideoSize(W,H);mr.setVideoFrameRate(FPS);
         mr.setVideoEncodingBitRate(3500000);mr.setOutputFile(output.getAbsolutePath());mr.prepare();
         Surface surface=mr.getSurface();mr.start();boolean stopped=false;
-        String[] headlines={"थांब… हे तुझ्यासाठी ❤️","काही भावना सांगता येत नाहीत…","कधी कधी silence सुद्धा प्रेम असतं","तुझी story काय? Comment कर 💌"};
-        String[] subtitles={topic,"मनात खूप… ओठांवर काहीच नाही","खरं प्रेम अपेक्षा नाही, भावना असतं","Save कर • त्या special व्यक्तीला share कर"};
+        String lower=topic.toLowerCase(java.util.Locale.ROOT);
+        String[] headlines; String[] subtitles;
+        if(lower.contains("एकतर्फी")||lower.contains("one sided")||lower.contains("heartbreak")||lower.contains("breakup")){
+            headlines=new String[]{"ती online होती… 💔","Reply मात्र आला नाही…","तरी भावना खऱ्या होत्या…","तुझी story सांग ❤️"};
+            subtitles=new String[]{topic,"वाट पाहणंही कधी कधी प्रेम असतं","स्वतःला हरवू नको…","Comment • Save • Share"};
+        }else if(lower.contains("distance")||lower.contains("दूर")||lower.contains("long distance")){
+            headlines=new String[]{"अंतर खूप आहे… ❤️","पण रोज मन भेटतं…","एक call पुरेसा असतो…","तुमची person कोण? 💌"};
+            subtitles=new String[]{topic,"शहरं वेगळी, भावना नाही","त्या आवाजात घर वाटतं","Tag नको—मनापासून share कर"};
+        }else if(lower.contains("couple")||lower.contains("romance")||lower.contains("जोडी")){
+            headlines=new String[]{"एक छोटंसं smile… ❤️","आणि दिवस सुंदर झाला…","प्रेम moments मध्ये असतं…","तुमचा खास moment? 💌"};
+            subtitles=new String[]{topic,"मोठ्या gifts पेक्षा छोटी काळजी","दररोज निवडलेलं प्रेम","Comment your memory"};
+        }else{
+            headlines=new String[]{"थांब… हे तुझ्यासाठी ❤️",topic,"काही भावना शब्दांत नसतात…","तुझी story काय? 💌"};
+            subtitles=new String[]{"आजची छोटीशी भावना", "मनापासून अनुभवलेली गोष्ट","Save कर • special व्यक्तीला share कर","Comment मध्ये सांग ❤️"};
+        }
         int[] bg={0xFF25152D,0xFF102832,0xFF321827,0xFF1B203A};
         try{
             Paint title=new Paint(Paint.ANTI_ALIAS_FLAG);title.setColor(0xFFFFFFFF);title.setTextSize(46);
