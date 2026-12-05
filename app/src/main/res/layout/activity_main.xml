@@ -137,6 +137,17 @@
     </HorizontalScrollView>
 
     <Button
+        android:id="@+id/advancedToolsButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:text="🧠 BUNNY ADVANCED CONTROL • Device tools"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:backgroundTint="#168C82" />
+
+    <Button
         android:id="@+id/cryptoDashboardButton"
         android:layout_width="match_parent"
         android:layout_height="48dp"
