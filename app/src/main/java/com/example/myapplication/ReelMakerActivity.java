@@ -267,8 +267,25 @@ public class ReelMakerActivity extends Activity {
           }).setNeutralButton("Create 15-sec MP4",(d,w)->renderTextReel())
           .setNegativeButton("Close",null).show();
     }
+    private Uri findLatestBunnyGalleryReel(){
+        if(android.os.Build.VERSION.SDK_INT<29)return lastGalleryUri;
+        String[] projection={android.provider.MediaStore.Video.Media._ID};
+        String selection=android.provider.MediaStore.Video.Media.RELATIVE_PATH+"=?";
+        String[] args={Environment.DIRECTORY_MOVIES+"/Bunny/"};
+        try(android.database.Cursor cursor=getContentResolver().query(
+                android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,projection,selection,args,
+                android.provider.MediaStore.Video.Media.DATE_ADDED+" DESC")){
+            if(cursor!=null&&cursor.moveToFirst()){
+                long id=cursor.getLong(cursor.getColumnIndexOrThrow(android.provider.MediaStore.Video.Media._ID));
+                return Uri.withAppendedPath(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,String.valueOf(id));
+            }
+        }catch(Exception ignored){}
+        return lastGalleryUri;
+    }
     private void shareLatestReel(){
-        Uri uri=lastGalleryUri;if(uri==null){Toast.makeText(this,"आधी Reel generate कर भाऊ.",Toast.LENGTH_LONG).show();return;}
+        Uri uri=findLatestBunnyGalleryReel();
+        if(uri==null){Toast.makeText(this,"Movies/Bunny मध्ये Reel नाही. आधी generate कर भाऊ.",Toast.LENGTH_LONG).show();return;}
+        lastGalleryUri=uri;
         Intent share=new Intent(Intent.ACTION_SEND);share.setType("video/mp4");share.putExtra(Intent.EXTRA_STREAM,uri);
         share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         share.putExtra(Intent.EXTRA_TEXT,"Made with Bunny Reel Studio ❤️");
