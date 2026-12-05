@@ -2,15 +2,16 @@
 
 This service keeps the fal API key on the server and exposes the endpoint expected by Bunny Android.
 
-## Deploy (Render / Railway / any Node 20 host)
+## Quick deploy with Render Blueprint
 
-1. Create a new web service from this repository.
-2. Set the service root directory to `backend/fal-video-server`.
-3. Runtime: Node 20 or newer. Build command: leave empty. Start command: `npm start`.
-4. Add environment variables:
-   - `FAL_KEY`: create a key in your fal account.
-   - `BUNNY_API_TOKEN`: create a long random secret (at least 24 characters). Keep it private.
-5. Deploy. Verify `https://YOUR-HOST/health` returns `{"ok":true,...}`.
+1. In Render, choose **New → Blueprint** and connect this GitHub repository.
+2. Render detects the root-level `render.yaml` and provisions the `bunny-fal-video-backend` web service (Node runtime, `backend/fal-video-server` root).
+3. In the service Environment page, set:
+   - `FAL_KEY`: a secret generated in your fal account.
+   - `BUNNY_API_TOKEN`: a unique random secret, minimum 24 characters.
+4. Deploy and wait for the service to become Live. Check `https://YOUR-HOST/health`; it should return JSON with `ok:true`.
+
+Alternatively deploy on Railway or another Node 20+ host with root directory `backend/fal-video-server`, build command `npm install`, start command `npm start`, and the same two environment variables.
 
 ## Connect Bunny
 
@@ -23,8 +24,8 @@ Then submit a topic. Bunny sends the request to this server; the server submits 
 
 ## Cost and output
 
-The current conservative default is one 6-second, vertical 9:16, 480P generated clip. fal's published MiniMax H3 Max rate in the linked guide is $0.05/second at 480P (about $0.30 for six seconds, before taxes/other account charges); check current pricing in your fal dashboard before generating. This creates a short video clip, not a finished 30-second multi-scene edit. Generation may take several minutes and the app waits for the backend.
+The default is one 6-second, vertical 9:16, 480P generated clip—not a finished multi-scene 30-second edit. Provider pricing changes; check current model pricing and account limits in your fal dashboard before generating. Generation may take several minutes and Bunny waits for the backend response.
 
 ## Security
 
-Never put `FAL_KEY` in the Android app or commit it to Git. Use a unique `BUNNY_API_TOKEN`, keep the backend private to your app, and rotate it if exposed. The token is stored in Bunny's private app preferences.
+Never put `FAL_KEY` in the Android app or commit it to Git. Use a unique `BUNNY_API_TOKEN`, keep it private, and rotate it if exposed. The token is stored in Bunny's private app preferences. Keep the Render service private to Bunny by requiring the token on generation requests.
