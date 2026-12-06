@@ -446,7 +446,7 @@ public class MainActivity extends AppCompatActivity {
         if (message == null) return false;
         String q = message.toLowerCase(Locale.ROOT);
         boolean reelIntent = (q.contains("reel") || q.contains("रील") || q.contains("mp4") || q.contains("video"))
-                && (q.contains("create") || q.contains(" बनव") || q.contains("तयार") || q.contains("कर") || q.contains("generate") || q.contains("render") || q.contains("make"));
+                && (q.contains("create") || q.contains(" बनव") || q.contains("तयार") || q.contains("कर") || q.contains("generate") || q.contains("render") || q.contains("रेंडर") || q.contains("make") || q.contains("सिस्टीम नाही") || q.contains("सिस्टम नहीं"));
         if (!reelIntent) return false;
         Intent intent = new Intent(this, ReelMakerActivity.class);
         intent.putExtra("BUNNY_CREATE_REEL_NOW", true);
