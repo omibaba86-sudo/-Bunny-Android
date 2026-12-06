@@ -52,17 +52,17 @@ public class ReelMakerActivity extends Activity {
         root.setBackgroundColor(0xFF080D18);
         TextView title=new TextView(this); title.setText("🎬 Bunny Reel Studio"); title.setTextColor(0xFFF4F6FF); title.setTextSize(25); root.addView(title);
         TextView info=new TextView(this);
-        info.setText("✨ Instagram-ready 9:16 Reel: तुमचे 1–10 photos + topic वर cinematic zoom, emotional overlay captions आणि 10-sec montage. Gallery Movies/Bunny मध्ये export. AI-generated footage/music साठी external provider आवश्यक; local editor free आणि silent.");
+        info.setText("✨ Bunny स्वतः topic वरून 15-sec vertical MP4 Reel बनवतो: animated cinematic cards, Marathi emotional hooks, captions आणि CTA. CapCut/AI Reel app install नको. Gallery Movies/Bunny मध्ये export; local render silent आहे. Real AI footage/music साठी external provider optional.");
         info.setTextColor(0xFFDCE4FF); info.setTextSize(15); info.setPadding(0,16,0,18); root.addView(info);
         topicInput=new EditText(this); topicInput.setSingleLine(false); topicInput.setMinLines(2); topicInput.setHint("Reel चा विषय लिहा (उदा. एकतर्फी प्रेमाची गोष्ट)"); topicInput.setTextColor(0xFFFFFFFF); topicInput.setHintTextColor(0xFF9AA8C7); root.addView(topicInput);
-        button("🚀 विषयावरून AI Reel तयार करा",root).setOnClickListener(v->generateTopicReel());
+        button("🚀 माझ्यासाठी Reel तयार कर (Auto MP4)",root).setOnClickListener(v->generateTopicReel());
         button("💘 Smart Reel Package + Free MP4",root).setOnClickListener(v->showSmartReelPackage());
         button("📲 Instagram वर Share latest Reel",root).setOnClickListener(v->shareLatestReel());
         button("🖼️ फोटो निवडा (1–10)",root).setOnClickListener(v->pickImages());
         button("🎞️ Instagram Reel (photos + cinematic text)",root).setOnClickListener(v->renderLocalReel());
         button("🆓 Topic Text Reel (Free MP4)",root).setOnClickListener(v->renderTextReel());
         button("HTTPS AI Reel Backend सेट करा (optional)",root).setOnClickListener(v->configureEndpoint());
-        button("AI Backend Reel Generate करा",root).setOnClickListener(v->generateTopicReel());
+        button("🌐 Optional: External AI footage generate",root).setOnClickListener(v->generateTopicReel());
         button("दररोज Auto-Reel सुरू करा",root).setOnClickListener(v->startDaily());
         button("Daily Auto-Reel बंद करा",root).setOnClickListener(v->{WorkManager.getInstance(this).cancelUniqueWork("bunny_daily_reel_periodic");WorkManager.getInstance(this).cancelUniqueWork("bunny_daily_reel_now");Toast.makeText(this,"Daily automation बंद केली.",Toast.LENGTH_LONG).show();updateStatus();});
         status=new TextView(this); status.setTextColor(0xFFDCE4FF); status.setTextSize(14); status.setPadding(0,16,0,24); root.addView(status);
@@ -158,7 +158,20 @@ public class ReelMakerActivity extends Activity {
             Toast.makeText(this,"fal backend settings saved.",Toast.LENGTH_SHORT).show();updateStatus();
         }).setNegativeButton("Cancel",null).show();
     }
-    private void generateTopicReel(){String topic=topicInput==null?"":topicInput.getText().toString().trim();if(topic.length()<3){Toast.makeText(this,"Reel चा विषय किमान 3 अक्षरांत लिही.",Toast.LENGTH_LONG).show();return;}if(!endpointConfigured()){configureEndpoint();Toast.makeText(this,"AI Reel साठी compatible HTTPS video backend आवश्यक.",Toast.LENGTH_LONG).show();return;}androidx.work.Data input=new androidx.work.Data.Builder().putString("topic",topic).putString("language","mr").putString("style","recurring Bunny mascot avatar: cute premium anthropomorphic white bunny, soft cream-white fur, large warm brown expressive eyes, small pink nose, upright ears with blush-pink inner fur, rose-gold accent, pastel lavender jacket; keep same recognizable face, fur, ears, outfit and proportions in every shot; cinematic 3D animation, expressive acting, luxury detailed backgrounds, emotional viral short-form story").putInt("duration_seconds",6).putString("aspect_ratio","9:16").build();OneTimeWorkRequest req=new OneTimeWorkRequest.Builder(DailyReelWorker.class).setInputData(input).setConstraints(networkConstraints()).build();WorkManager.getInstance(this).enqueueUniqueWork("bunny_daily_reel_now",androidx.work.ExistingWorkPolicy.REPLACE,req);status.setText("AI Reel request queued for topic:\n"+topic+"\nWorkManager request: queued. Generation may take several minutes; check Movies/Bunny after completion.");Toast.makeText(this,"Topic-based AI Reel request पाठवली.",Toast.LENGTH_LONG).show();}
+    private void generateTopicReel(){
+        String topic=topicInput==null?"":topicInput.getText().toString().trim();
+        if(topic.length()<3){Toast.makeText(this,"Reel चा विषय किमान 3 अक्षरांत लिही.",Toast.LENGTH_LONG).show();return;}
+        // Always deliver a real local MP4 first; no installed third-party editor or API key required.
+        if(!endpointConfigured()){renderTextReel();return;}
+        androidx.work.Data input=new androidx.work.Data.Builder()
+                .putString("topic",topic).putString("language","mr")
+                .putString("style","recurring Bunny mascot avatar: cute premium anthropomorphic white bunny, soft cream-white fur, large warm brown expressive eyes, small pink nose, upright ears with blush-pink inner fur, rose-gold accent, pastel lavender jacket; keep same recognizable face, fur, ears, outfit and proportions in every shot; cinematic 3D animation, expressive acting, luxury detailed backgrounds, emotional viral short-form story")
+                .putInt("duration_seconds",6).putString("aspect_ratio","9:16").build();
+        OneTimeWorkRequest req=new OneTimeWorkRequest.Builder(DailyReelWorker.class).setInputData(input).setConstraints(networkConstraints()).build();
+        WorkManager.getInstance(this).enqueueUniqueWork("bunny_daily_reel_now",androidx.work.ExistingWorkPolicy.REPLACE,req);
+        status.setText("External AI footage request queued for topic:\\n"+topic+"\\nGeneration depends on configured provider.");
+        Toast.makeText(this,"External AI video request queued.",Toast.LENGTH_LONG).show();
+    }
 
     // Offline/free creator: renders a vertical animated text-card reel without API or credits.
     private void renderTextReel(){
