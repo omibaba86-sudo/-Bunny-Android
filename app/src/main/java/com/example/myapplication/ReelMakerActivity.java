@@ -68,6 +68,11 @@ public class ReelMakerActivity extends Activity {
         status=new TextView(this); status.setTextColor(0xFFDCE4FF); status.setTextSize(14); status.setPadding(0,16,0,24); root.addView(status);
         button("परत Bunny",root).setOnClickListener(v->finish());
         setContentView(root); updateStatus();
+        if (getIntent().getBooleanExtra("BUNNY_CREATE_REEL_NOW", false)) {
+            String incomingTopic = getIntent().getStringExtra("BUNNY_REEL_TOPIC");
+            if (incomingTopic != null && incomingTopic.trim().length() >= 3) topicInput.setText(incomingTopic.trim());
+            topicInput.post(this::generateTopicReel);
+        }
     }
     private Button button(String text,LinearLayout root){Button b=new Button(this);b.setText(text);b.setAllCaps(false);root.addView(b);return b;}
     private void pickImages(){
