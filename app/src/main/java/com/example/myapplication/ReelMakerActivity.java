@@ -52,7 +52,7 @@ public class ReelMakerActivity extends Activity {
         root.setBackgroundColor(0xFF080D18);
         TextView title=new TextView(this); title.setText("🎬 Bunny Reel Studio"); title.setTextColor(0xFFF4F6FF); title.setTextSize(25); root.addView(title);
         TextView info=new TextView(this);
-        info.setText("✨ Bunny स्वतः topic वरून 15-sec vertical MP4 Reel बनवतो: animated cinematic cards, Marathi emotional hooks, captions आणि CTA. CapCut/AI Reel app install नको. Gallery Movies/Bunny मध्ये export; local render silent आहे. Real AI footage/music साठी external provider optional.");
+        info.setText("✨ Bunny topic वरून 18-sec vertical MP4 Reel बनवतो: animated story cards, Marathi emotional hooks, captions आणि CTA. CapCut/AI Reel app install नको. Gallery Movies/Bunny मध्ये export. Offline render animated cards आहे; actual generated footage/voice/music साठी configured AI backend लागतो.");
         info.setTextColor(0xFFDCE4FF); info.setTextSize(15); info.setPadding(0,16,0,18); root.addView(info);
         topicInput=new EditText(this); topicInput.setSingleLine(false); topicInput.setMinLines(2); topicInput.setHint("Reel चा विषय लिहा (उदा. एकतर्फी प्रेमाची गोष्ट)"); topicInput.setTextColor(0xFFFFFFFF); topicInput.setHintTextColor(0xFF9AA8C7); root.addView(topicInput);
         button("🚀 माझ्यासाठी Reel तयार कर (Auto MP4)",root).setOnClickListener(v->generateTopicReel());
@@ -171,11 +171,11 @@ public class ReelMakerActivity extends Activity {
         androidx.work.Data input=new androidx.work.Data.Builder()
                 .putString("topic",topic).putString("language","mr")
                 .putString("style","recurring Bunny mascot avatar: cute premium anthropomorphic white bunny, soft cream-white fur, large warm brown expressive eyes, small pink nose, upright ears with blush-pink inner fur, rose-gold accent, pastel lavender jacket; keep same recognizable face, fur, ears, outfit and proportions in every shot; cinematic 3D animation, expressive acting, luxury detailed backgrounds, emotional viral short-form story")
-                .putInt("duration_seconds",6).putString("aspect_ratio","9:16").build();
+                .putInt("duration_seconds",18).putString("aspect_ratio","9:16").build();
         OneTimeWorkRequest req=new OneTimeWorkRequest.Builder(DailyReelWorker.class).setInputData(input).setConstraints(networkConstraints()).build();
         WorkManager.getInstance(this).enqueueUniqueWork("bunny_daily_reel_now",androidx.work.ExistingWorkPolicy.REPLACE,req);
         status.setText("External AI footage request queued for topic:\\n"+topic+"\\nGeneration depends on configured provider.");
-        Toast.makeText(this,"External AI video request queued.",Toast.LENGTH_LONG).show();
+        Toast.makeText(this,"18-sec AI video request queued; provider render pending.",Toast.LENGTH_LONG).show();
     }
 
     // Offline/free creator: renders a vertical animated text-card reel without API or credits.
@@ -183,7 +183,7 @@ public class ReelMakerActivity extends Activity {
         if(rendering)return;
         String topic=topicInput==null?"":topicInput.getText().toString().trim();
         if(topic.length()<3){Toast.makeText(this,"Reel topic किमान 3 अक्षरांत लिही.",Toast.LENGTH_LONG).show();return;}
-        rendering=true;status.setText("Free text reel render होत आहे… app foreground मध्ये ठेवा.");
+        rendering=true;status.setText("18-sec offline animated-card Reel render होत आहे… app foreground मध्ये ठेवा.");
         new Thread(()->{String result;try{
             File dir=new File(getExternalFilesDir(Environment.DIRECTORY_MOVIES),"Bunny");if(!dir.exists()&&!dir.mkdirs())throw new Exception("Output folder create failed");
             File out=new File(dir,"BunnyFreeReel_"+System.currentTimeMillis()+".mp4");renderTextCard(out,topic);Uri gallery=publishVideoToGallery(out);
@@ -192,7 +192,7 @@ public class ReelMakerActivity extends Activity {
         final String msg=result;runOnUiThread(()->{rendering=false;status.setText(msg);Toast.makeText(this,msg.startsWith("✅")?"Free MP4 तयार":"Render failed",Toast.LENGTH_LONG).show();});}).start();
     }
     private void renderTextCard(File output,String topic)throws Exception{
-        final int W=720,H=1280,FPS=24,FRAMES=360;
+        final int W=720,H=1280,FPS=24,FRAMES=432;
         MediaRecorder mr=new MediaRecorder();
         mr.setVideoSource(MediaRecorder.VideoSource.SURFACE);mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
         mr.setVideoEncoder(MediaRecorder.VideoEncoder.H264);mr.setVideoSize(W,H);mr.setVideoFrameRate(FPS);
@@ -210,8 +210,8 @@ public class ReelMakerActivity extends Activity {
             headlines=new String[]{"एक छोटंसं smile… ❤️","आणि दिवस सुंदर झाला…","प्रेम moments मध्ये असतं…","तुमचा खास moment? 💌"};
             subtitles=new String[]{topic,"मोठ्या gifts पेक्षा छोटी काळजी","दररोज निवडलेलं प्रेम","Comment your memory"};
         }else{
-            headlines=new String[]{"थांब… हे तुझ्यासाठी ❤️",topic,"काही भावना शब्दांत नसतात…","तुझी story काय? 💌"};
-            subtitles=new String[]{"आजची छोटीशी भावना", "मनापासून अनुभवलेली गोष्ट","Save कर • special व्यक्तीला share कर","Comment मध्ये सांग ❤️"};
+            headlines=new String[]{"थांब… हे तुझ्यासाठी ❤️","मनातलं प्रत्येक वादळ कायम राहत नाही…","स्वतःची किंमत विसरू नकोस…","आज स्वतःला निवड ❤️"};
+            subtitles=new String[]{"एक छोटी emotional story", "तुझं मनही ऐकून घे…","तू पुरेसा/पुरेशी आहेस","Save कर • share कर • स्वतःची काळजी घे"};
         }
         int[] bg={0xFF25152D,0xFF102832,0xFF321827,0xFF1B203A};
         try{
