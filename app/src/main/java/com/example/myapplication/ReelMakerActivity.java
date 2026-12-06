@@ -177,22 +177,25 @@ public class ReelMakerActivity extends Activity {
         wm.enqueueUniqueWork("bunny_daily_reel_now",androidx.work.ExistingWorkPolicy.REPLACE,req);
         status.setText("Bunny AI Reel queued… 18-sec 9:16 cinematic scenes. Waiting for provider.");
         Toast.makeText(this,"Bunny AI Reel generation सुरू…",Toast.LENGTH_LONG).show();
-        wm.getWorkInfoByIdLiveData(req.getId()).observe(this,info->{
-            if(info==null)return;
-            androidx.work.WorkInfo.State state=info.getState();
-            if(state==androidx.work.WorkInfo.State.RUNNING){
-                status.setText("🎬 Bunny cinematic Reel render करत आहे…\nProvider ला 4–5 scenes, Marathi voice/captions आणि MP4 मागितले आहे.");
-            }else if(state==androidx.work.WorkInfo.State.SUCCEEDED){
-                status.setText("✅ AI Reel पूर्ण! Gallery → Movies/Bunny मध्ये MP4 तपास.");
-                Toast.makeText(this,"AI Reel Gallery मध्ये save झाली ❤️",Toast.LENGTH_LONG).show();
-                updateStatus();
-            }else if(state==androidx.work.WorkInfo.State.FAILED){
-                status.setText("❌ AI provider ने Reel तयार केली नाही. Endpoint response/log तपासा; offline text-card auto fallback केलेला नाही.");
-                Toast.makeText(this,"Provider generation failed; Bunny ने fake AI video दाखवलेली नाही.",Toast.LENGTH_LONG).show();
-            }else if(state==androidx.work.WorkInfo.State.CANCELLED){
-                status.setText("AI Reel generation cancelled.");
+        wm.getWorkInfoById(req.getId()).addListener(()->{
+            try{
+                androidx.work.WorkInfo info=wm.getWorkInfoById(req.getId()).get();
+                if(info==null)return;
+                androidx.work.WorkInfo.State state=info.getState();
+                if(state==androidx.work.WorkInfo.State.SUCCEEDED){
+                    status.setText("✅ AI Reel पूर्ण! Gallery → Movies/Bunny मध्ये MP4 तपास.");
+                    Toast.makeText(this,"AI Reel Gallery मध्ये save झाली ❤️",Toast.LENGTH_LONG).show();
+                    updateStatus();
+                }else if(state==androidx.work.WorkInfo.State.FAILED){
+                    status.setText("❌ AI provider ने Reel तयार केली नाही. Endpoint response/log तपासा; offline text-card auto fallback केलेला नाही.");
+                    Toast.makeText(this,"Provider generation failed; Bunny ने fake AI video दाखवलेली नाही.",Toast.LENGTH_LONG).show();
+                }else if(state==androidx.work.WorkInfo.State.CANCELLED){
+                    status.setText("AI Reel generation cancelled.");
+                }
+            }catch(Exception e){
+                status.setText("AI Reel status वाचता आला नाही: "+e.getClass().getSimpleName());
             }
-        });
+        },command->new android.os.Handler(android.os.Looper.getMainLooper()).post(command));
     }
 
     // Offline/free creator: renders a vertical animated text-card reel without API or credits.
