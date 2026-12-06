@@ -441,6 +441,22 @@ public class MainActivity extends AppCompatActivity {
      * =====================================================
      */
 
+    // Route reel/video creation requests to Bunny's native Reel Studio instead of letting the chat model disclaim capability.
+    private boolean tryHandleReelCreation(String message) {
+        if (message == null) return false;
+        String q = message.toLowerCase(Locale.ROOT);
+        boolean reelIntent = (q.contains("reel") || q.contains("रील") || q.contains("mp4") || q.contains("video"))
+                && (q.contains("create") || q.contains(" बनव") || q.contains("तयार") || q.contains("कर") || q.contains("generate") || q.contains("render") || q.contains("make"));
+        if (!reelIntent) return false;
+        Intent intent = new Intent(this, ReelMakerActivity.class);
+        intent.putExtra("BUNNY_CREATE_REEL_NOW", true);
+        intent.putExtra("BUNNY_REEL_TOPIC", message.trim());
+        startActivity(intent);
+        responseText.setText("🎬 Reel Studio उघडतोय भाऊ. Bunny आता native MP4 creator सुरू करेल—CapCut/InVideo install असण्याची गरज नाही.");
+        speak("Reel Studio उघडतोय. Bunny native MP4 creator सुरू करतो.");
+        return true;
+    }
+
     private void sendMessage() {
 
         String message =
@@ -500,7 +516,7 @@ public class MainActivity extends AppCompatActivity {
          * AI BRAIN
          */
 
-        if (tryHandleDirectWhatsAppRequest(message)) {
+        if (tryHandleReelCreation(message)) return;\n        if (tryHandleDirectWhatsAppRequest(message)) {
             return;
         }
         if (tryHandleLocalCommand(message)) {
@@ -2327,7 +2343,7 @@ public class MainActivity extends AppCompatActivity {
                          * AI BRAIN
                          */
 
-                        if (tryHandleDirectWhatsAppRequest(spokenText)) {
+                        if (tryHandleReelCreation(spokenText)) return;\n                        if (tryHandleDirectWhatsAppRequest(spokenText)) {
                             return;
                         }
 
