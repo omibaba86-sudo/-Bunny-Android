@@ -53,8 +53,8 @@ public class DailyReelWorker extends Worker {
             byte[] body = new JSONObject().put("task", "generate_topic_reel")
                     .put("topic", topic.trim()).put("language", "mr")
                     .put("style", getInputData().getString("style") == null ? "emotional cinematic" : getInputData().getString("style"))
-                    .put("aspect_ratio", "9:16").put("duration_seconds", 6)
-                    .put("requirements", new org.json.JSONArray().put("Marathi spoken audio if supported by model").put("vertical 9:16 visuals").put("rendered MP4"))
+                    .put("aspect_ratio", "9:16").put("duration_seconds", 18)
+                    .put("requirements", new org.json.JSONArray().put("Create a complete original 15-20 second short, target 18 seconds").put("Use 4-5 distinct moving cinematic scenes with consistent original character identity").put("Marathi voiceover/dialogue, timed captions and sound design mixed into final MP4 when supported").put("9:16 vertical 1080x1920 or best supported vertical resolution").put("Strong first 0-3 second hook, emotional arc and concise end CTA").put("Do not display user instruction, raw prompt, metadata or production directions as on-screen text").put("Return a fully rendered MP4, not a storyboard, static image, placeholder or text-card video"))
                     .toString().getBytes("UTF-8");
             api.setFixedLengthStreamingMode(body.length);
             try (OutputStream out = api.getOutputStream()) {
