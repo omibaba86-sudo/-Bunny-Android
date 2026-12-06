@@ -50,12 +50,31 @@ public class DailyReelWorker extends Worker {
             api.setRequestProperty("X-Bunny-Token", bunnyToken);
             String topic = getInputData().getString("topic");
             if (topic == null || topic.trim().length() < 3) topic = "Daily Marathi inspirational reel";
-            byte[] body = new JSONObject().put("task", "generate_topic_reel")
-                    .put("topic", topic.trim()).put("language", "mr")
-                    .put("style", getInputData().getString("style") == null ? "emotional cinematic" : getInputData().getString("style"))
-                    .put("aspect_ratio", "9:16").put("duration_seconds", 18)
-                    .put("requirements", new org.json.JSONArray().put("Create a complete original 15-20 second short, target 18 seconds").put("Use 4-5 distinct moving cinematic scenes with consistent original character identity").put("Marathi voiceover/dialogue, timed captions and sound design mixed into final MP4 when supported").put("9:16 vertical 1080x1920 or best supported vertical resolution").put("Strong first 0-3 second hook, emotional arc and concise end CTA").put("Do not display user instruction, raw prompt, metadata or production directions as on-screen text").put("Return a fully rendered MP4, not a storyboard, static image, placeholder or text-card video"))
-                    .toString().getBytes("UTF-8");
+            JSONObject request = new JSONObject()
+                    .put("task", "generate_topic_reel")
+                    .put("topic", topic.trim())
+                    .put("language", "mr")
+                    .put("style", getInputData().getString("style") == null ? "original emotional cinematic short" : getInputData().getString("style"))
+                    .put("aspect_ratio", "9:16")
+                    .put("duration_seconds", 18)
+                    .put("resolution", "1080x1920")
+                    .put("requirements", new org.json.JSONArray()
+                            .put("Create a complete original 15-20 second social short, target exactly 18 seconds.")
+                            .put("Interpret the topic as creative intent; never copy the user's command, prompt, placeholders or production instructions onto frames.")
+                            .put("Generate a coherent script, then 4-5 separate moving shots with one consistent original character identity, environment continuity and expressive acting.")
+                            .put("Shot pacing: 0-3s attention hook; 3-7s setup; 7-12s emotional turn; 12-16s payoff; 16-18s concise CTA/end card.")
+                            .put("Provide natural Marathi voiceover/dialogue, precisely timed Marathi captions and tasteful sound design/music, mixed into final video if provider supports audio.")
+                            .put("Use cinematic camera movement, real motion, scene transitions and distinct visual backgrounds; not a slideshow or text-card template.")
+                            .put("Render vertical 9:16 MP4, target 1080x1920, H.264/AAC where supported.")
+                            .put("No visible raw prompt, metadata, instructions, watermarks or logos.")
+                            .put("Return final fully rendered MP4 URL; never return storyboard or placeholder as if video were complete."))
+                    .put("scene_plan", new org.json.JSONArray()
+                            .put(new JSONObject().put("start",0).put("end",3).put("purpose","visual hook and concise hook caption"))
+                            .put(new JSONObject().put("start",3).put("end",7).put("purpose","story setup / emotional context"))
+                            .put(new JSONObject().put("start",7).put("end",12).put("purpose","turning point / clear motion"))
+                            .put(new JSONObject().put("start",12).put("end",16).put("purpose","payoff / empowering resolution"))
+                            .put(new JSONObject().put("start",16).put("end",18).put("purpose","CTA, clean final beat and loop-friendly composition")));
+            byte[] body = request.toString().getBytes("UTF-8");
             api.setFixedLengthStreamingMode(body.length);
             try (OutputStream out = api.getOutputStream()) {
                 out.write(body);
