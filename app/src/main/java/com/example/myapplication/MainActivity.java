@@ -516,7 +516,8 @@ public class MainActivity extends AppCompatActivity {
          * AI BRAIN
          */
 
-        if (tryHandleReelCreation(message)) return;\n        if (tryHandleDirectWhatsAppRequest(message)) {
+        if (tryHandleReelCreation(message)) return;
+        if (tryHandleDirectWhatsAppRequest(message) {
             return;
         }
         if (tryHandleLocalCommand(message)) {
@@ -2343,7 +2344,8 @@ public class MainActivity extends AppCompatActivity {
                          * AI BRAIN
                          */
 
-                        if (tryHandleReelCreation(spokenText)) return;\n                        if (tryHandleDirectWhatsAppRequest(spokenText)) {
+                        if (tryHandleReelCreation(spokenText)) return;
+                        if (tryHandleDirectWhatsAppRequest(spokenText) {
                             return;
                         }
 
