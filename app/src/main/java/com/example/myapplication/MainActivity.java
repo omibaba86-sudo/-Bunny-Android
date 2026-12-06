@@ -517,7 +517,7 @@ public class MainActivity extends AppCompatActivity {
          */
 
         if (tryHandleReelCreation(message)) return;
-        if (tryHandleDirectWhatsAppRequest(message) {
+        if (tryHandleDirectWhatsAppRequest(message)) {
             return;
         }
         if (tryHandleLocalCommand(message)) {
@@ -2345,7 +2345,7 @@ public class MainActivity extends AppCompatActivity {
                          */
 
                         if (tryHandleReelCreation(spokenText)) return;
-                        if (tryHandleDirectWhatsAppRequest(spokenText) {
+                        if (tryHandleDirectWhatsAppRequest(spokenText)) {
                             return;
                         }
 
