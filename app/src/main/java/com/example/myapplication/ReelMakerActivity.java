@@ -166,8 +166,15 @@ public class ReelMakerActivity extends Activity {
     private void generateTopicReel(){
         String topic=topicInput==null?"":topicInput.getText().toString().trim();
         if(topic.length()<3){Toast.makeText(this,"Reel चा विषय किमान 3 अक्षरांत लिही.",Toast.LENGTH_LONG).show();return;}
-        // Always deliver a real local MP4 first; no installed third-party editor or API key required.
-        if(!endpointConfigured()){renderTextReel();return;}
+        // Do not silently substitute a text-card MP4 when the user asked for AI-generated footage.
+        if(!endpointConfigured()){
+            new AlertDialog.Builder(this).setTitle("AI Reel backend आवश्यक")
+                    .setMessage("Bunny offline मध्ये animated text-card MP4 बनवू शकतो; cinematic moving scenes + Marathi voice/audio साठी सुरक्षित HTTPS AI-video backend connect करावा लागेल. API key थेट APK मध्ये ठेवू नका. Backend configure करा किंवा offline card reel वेगळी निवडा.")
+                    .setPositiveButton("Configure backend",(d,w)->configureEndpoint())
+                    .setNeutralButton("Offline card MP4",(d,w)->renderTextReel())
+                    .setNegativeButton("Cancel",null).show();
+            return;
+        }
         androidx.work.Data input=new androidx.work.Data.Builder()
                 .putString("topic",topic).putString("language","mr")
                 .putString("style","recurring Bunny mascot avatar: cute premium anthropomorphic white bunny, soft cream-white fur, large warm brown expressive eyes, small pink nose, upright ears with blush-pink inner fur, rose-gold accent, pastel lavender jacket; keep same recognizable face, fur, ears, outfit and proportions in every shot; cinematic 3D animation, expressive acting, luxury detailed backgrounds, emotional viral short-form story")
