@@ -714,12 +714,41 @@ public class MainActivity extends AppCompatActivity {
         return guidance.toString();
     }
 
+    // Deterministic offline app-launch shortcuts; only explicit whitelisted requests launch apps.
+    private boolean handleQuickAppLaunch(String q) {
+        if (q == null) return false;
+        String normalized = q.replaceAll("[.!?]+$", "").trim();
+        String app = null;
+        if (normalized.matches("(?iu)(?:open|launch|start|उघड|उघडा)\\s+(?:the\\s+)?(?:whatsapp|व्हॉट्सअॅप|व्हाट्सअप)(?:\\s+app)?")
+                || normalized.matches("(?iu)(?:whatsapp|व्हॉट्सअॅप|व्हाट्सअप)\\s+(?:open|उघड|उघडा)")) app = "WhatsApp";
+        else if (normalized.matches("(?iu)(?:open|launch|start|उघड|उघडा)\\s+(?:the\\s+)?(?:youtube|यूट्यूब)(?:\\s+app)?")
+                || normalized.matches("(?iu)(?:youtube|यूट्यूब)\\s+(?:open|उघड|उघडा)")) app = "YouTube";
+        else if (normalized.matches("(?iu)(?:open|launch|start|उघड|उघडा)\\s+(?:the\\s+)?(?:instagram|इंस्टाग्राम)(?:\\s+app)?")
+                || normalized.matches("(?iu)(?:instagram|इंस्टाग्राम)\\s+(?:open|उघड|उघडा)")) app = "Instagram";
+        else if (normalized.matches("(?iu)(?:open|launch|start|उघड|उघडा)\\s+(?:the\\s+)?(?:chrome|google chrome|क्रोम)(?:\\s+app)?")
+                || normalized.matches("(?iu)(?:chrome|क्रोम)\\s+(?:open|उघड|उघडा)")) app = "Chrome";
+        else if (normalized.matches("(?iu)(?:open|launch|start|उघड|उघडा)\\s+(?:the\\s+)?(?:calculator|calc|कॅल्क्युलेटर|गणक)(?:\\s+app)?")
+                || normalized.matches("(?iu)(?:calculator|कॅल्क्युलेटर|गणक)\\s+(?:open|उघड|उघडा)")) app = "Calculator";
+        if (app == null || toolEngine == null) return false;
+        try {
+            JSONObject args = new JSONObject();
+            args.put("app_name", app);
+            String result = toolEngine.execute("open_app", args);
+            responseText.setText(result);
+            speak(result);
+        } catch (Exception e) {
+            responseText.setText("App launch command process करता आला नाही.");
+        }
+        return true;
+    }
+
     // Handle simple diagnostics locally so these commands work even when the AI/backend is unavailable.
     private boolean tryHandleLocalCommand(String text) {
         if (text == null) return false;
         if (handleAdaptivePreferenceCommand(text)) return true;
         if (toolEngine == null) return false;
         String q = text.toLowerCase(Locale.ROOT).trim();
+        if (handleQuickAppLaunch(q)) return true;
         if (isProactiveTaskReviewCommand(q)) {
             String review = buildProactiveTaskReview();
             responseText.setText(review);
