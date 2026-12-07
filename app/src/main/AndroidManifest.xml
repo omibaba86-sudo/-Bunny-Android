@@ -64,7 +64,8 @@
         android:theme="@style/AppTheme">
 
 
-        <activity android:name=".AdvancedControlActivity" android:exported="false" />\n        <activity android:name=".ReelMakerActivity" android:exported="false" />\n        <activity android:name=".BunnyWhatsAppVideoActivity" android:exported="false" />
+        <activity android:name=".AdvancedControlActivity" android:exported="false" />\n        <activity android:name=".ReelMakerActivity" android:exported="false" />
+        <activity android:name=".BunnyWhatsAppVideoActivity" android:exported="false" />
 
         <activity
             android:name=".CryptoActivity"
