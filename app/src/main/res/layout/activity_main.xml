@@ -72,57 +72,47 @@
         android:textStyle="bold"
         android:fontFamily="sans" />
 
-    <!-- Reference-inspired immersive Bunny assistant home -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="9dp"
-        android:padding="14dp"
-        android:orientation="vertical"
+    <!-- Character-led Bunny companion hero -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:padding="12dp" android:orientation="vertical"
         android:background="@drawable/bunny_panel">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="190dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:gravity="center_vertical" android:orientation="vertical"
+                android:paddingEnd="4dp">
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:text="GOOD EVENING ✨" android:textColor="#A9B8F5"
-                    android:textSize="11sp" android:textStyle="bold"/>
+                    android:text="✦ YOUR AI COMPANION" android:textColor="#91B7FF"
+                    android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.08"/>
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp" android:text="Bhau, Bunny is here."
-                    android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="22sp"/>
+                    android:layout_marginTop="10dp" android:text="Hey Bhau! 👋"
+                    android:textColor="#FFFFFF" android:textSize="25sp" android:textStyle="bold"/>
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp" android:text="बोल, शिक, तयार कर — मी मदत करते."
-                    android:textColor="#C5CDE2" android:textSize="12sp"/>
+                    android:layout_marginTop="6dp" android:text="मी Bunny — तुझ्यासोबत आहे. काय करूया आज?"
+                    android:textColor="#CAD4F0" android:textSize="12sp" android:lineSpacingExtra="3dp"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:paddingHorizontal="10dp" android:paddingVertical="6dp"
+                    android:background="@drawable/bunny_input" android:text="● ONLINE  •  VOICE READY"
+                    android:textColor="#75F0C0" android:textSize="9sp" android:textStyle="bold"/>
             </LinearLayout>
-            <TextView android:layout_width="84dp" android:layout_height="94dp"
-                android:gravity="center" android:text="🐰" android:textSize="54sp"
-                android:background="@drawable/bunny_avatar"/>
+            <ImageView android:layout_width="146dp" android:layout_height="184dp"
+                android:src="@drawable/bunny_ai_character" android:contentDescription="Bunny AI companion avatar"
+                android:scaleType="fitCenter"/>
         </LinearLayout>
-
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:text="QUICK MODES"
-            android:textColor="#A9B8F5" android:textSize="10sp" android:textStyle="bold"/>
+            android:layout_marginTop="10dp" android:text="QUICK START" android:textColor="#A9B8F5"
+            android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.08"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="7dp" android:orientation="horizontal">
-            <Button android:id="@+id/quickGameButton" android:layout_width="0dp"
-                android:layout_height="46dp" android:layout_weight="1" android:layout_marginEnd="4dp"
-                android:text="🎮 Game" android:textAllCaps="false" android:textSize="11sp"
-                android:textColor="#FFFFFF" android:backgroundTint="#3B326F"/>
-            <Button android:id="@+id/quickStudyButton" android:layout_width="0dp"
-                android:layout_height="46dp" android:layout_weight="1" android:layout_marginHorizontal="4dp"
-                android:text="📚 Padhai" android:textAllCaps="false" android:textSize="11sp"
-                android:textColor="#FFFFFF" android:backgroundTint="#263F67"/>
-            <Button android:id="@+id/quickJournalButton" android:layout_width="0dp"
-                android:layout_height="46dp" android:layout_weight="1" android:layout_marginStart="4dp"
-                android:text="📔 Journal" android:textAllCaps="false" android:textSize="11sp"
-                android:textColor="#FFFFFF" android:backgroundTint="#49345D"/>
+            <Button android:id="@+id/quickGameButton" android:layout_width="0dp" android:layout_height="46dp"
+                android:layout_weight="1" android:layout_marginEnd="4dp" android:text="🎮 Games"
+                android:textAllCaps="false" android:textSize="11sp" android:textColor="#FFFFFF" android:backgroundTint="#3B326F"/>
+            <Button android:id="@+id/quickStudyButton" android:layout_width="0dp" android:layout_height="46dp"
+                android:layout_weight="1" android:layout_marginHorizontal="4dp" android:text="📚 Padhai"
+                android:textAllCaps="false" android:textSize="11sp" android:textColor="#FFFFFF" android:backgroundTint="#263F67"/>
+            <Button android:id="@+id/quickJournalButton" android:layout_width="0dp" android:layout_height="46dp"
+                android:layout_weight="1" android:layout_marginStart="4dp" android:text="💜 Mood"
+                android:textAllCaps="false" android:textSize="11sp" android:textColor="#FFFFFF" android:backgroundTint="#49345D"/>
         </LinearLayout>
     </LinearLayout>
 
