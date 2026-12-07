@@ -165,6 +165,9 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.reelStudioButton).setOnClickListener(v -> startActivity(new Intent(this, ReelMakerActivity.class)));
         findViewById(R.id.advancedToolsButton).setOnClickListener(v -> startActivity(new Intent(this, AdvancedControlActivity.class)));
         modeStatusText = findViewById(R.id.modeStatusText);
+        bindQuickPrompt(R.id.quickGameButton, "माझ्यासोबत एक छोटा मजेदार brain game खेळ.");
+        bindQuickPrompt(R.id.quickStudyButton, "आजचा अभ्यास सुरू करूया. मला सोप्या भाषेत शिकव.");
+        bindQuickPrompt(R.id.quickJournalButton, "माझ्यासाठी आजचा journal prompt दे आणि reflection लिहायला मदत कर.");
 
         autoModeButton.setOnClickListener(v -> selectExpertMode("AUTO"));
         tradingModeButton.setOnClickListener(v -> selectExpertMode("TRADING"));
@@ -236,6 +239,16 @@ public class MainActivity extends AppCompatActivity {
         startBunnyVoiceService();
     }
 
+
+    private void bindQuickPrompt(int buttonId, String prompt) {
+        Button quick = findViewById(buttonId);
+        if (quick == null) return;
+        quick.setOnClickListener(v -> {
+            messageInput.setText(prompt);
+            messageInput.setSelection(messageInput.getText().length());
+            sendMessage();
+        });
+    }
 
     /*
      * =====================================================
