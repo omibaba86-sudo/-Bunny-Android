@@ -125,7 +125,7 @@ public class ToolEngine {
                 case "send_message":
                     return composeSms(args);
 
-                case "whatsapp_message":
+                case "whatsapp_share_video":\n                    return shareWhatsAppVideo(args);\n\n                case "whatsapp_message":
                 case "whatsapp":
                 case "send_whatsapp":
                 case "open_whatsapp_chat":
@@ -1529,4 +1529,18 @@ public class ToolEngine {
 
         return e.getMessage();
     }
+
+    // Opens the Android video picker, then WhatsApp's share composer. User taps Send.
+    private String shareWhatsAppVideo(JSONObject args) {
+        try {
+            Intent i = new Intent(context, BunnyWhatsAppVideoActivity.class);
+            i.putExtra("caption", args.optString("caption", ""));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(i);
+            return "Video picker उघडत आहे. Video निवडल्यानंतर WhatsApp composer मध्ये user review करून Send करेल.";
+        } catch (Exception e) {
+            return "WhatsApp video share सुरू करता आला नाही: " + safeMessage(e);
+        }
+    }
+
 }
