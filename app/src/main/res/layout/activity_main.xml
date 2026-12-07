@@ -172,4 +172,22 @@
             android:backgroundTint="#6557E8" />
     </LinearLayout>
     
+
+    <!-- Hidden legacy controls retained for MainActivity compatibility -->
+    <LinearLayout android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone">
+        <Button android:id="@+id/autoModeButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/tradingModeButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/codingModeButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/editingModeButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/creatorModeButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/cryptoDashboardButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/reelStudioButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/advancedToolsButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/navHomeButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/navScanButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/navVoiceButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/navToolsButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <Button android:id="@+id/navChatButton" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/modeStatusText" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
 </LinearLayout>
