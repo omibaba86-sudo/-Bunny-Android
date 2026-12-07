@@ -72,6 +72,71 @@
         android:textStyle="bold"
         android:fontFamily="sans" />
 
+    <!-- Reference-inspired assistant home dashboard and one-tap modes -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:padding="14dp"
+        android:orientation="vertical"
+        android:background="@drawable/bunny_panel">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Good evening, Bhau ✨"
+            android:textColor="#AAB7D2"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="Bunny is ready."
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="22sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text=" बोलून सांग किंवा खालील quick actions निवड."
+            android:textColor="#C5CDE2"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/quickGameButton"
+                android:layout_width="wrap_content" android:layout_height="42dp"
+                android:layout_marginEnd="6dp" android:text="🎮 Games"
+                android:textAllCaps="false" android:textColor="#FFFFFF"
+                android:backgroundTint="#3B326F" />
+
+            <Button android:id="@+id/quickStudyButton"
+                android:layout_width="wrap_content" android:layout_height="42dp"
+                android:layout_marginEnd="6dp" android:text="📚 Study"
+                android:textAllCaps="false" android:textColor="#FFFFFF"
+                android:backgroundTint="#263F67" />
+
+            <Button android:id="@+id/quickJournalButton"
+                android:layout_width="wrap_content" android:layout_height="42dp"
+                android:text="📔 Journal"
+                android:textAllCaps="false" android:textColor="#FFFFFF"
+                android:backgroundTint="#49345D" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
