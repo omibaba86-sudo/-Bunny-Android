@@ -59,18 +59,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/modeStatusText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:padding="10dp"
-        android:background="@drawable/bunny_panel"
-        android:text="AUTO • सर्व विषयांसाठी Smart Mode"
-        android:textColor="#DCE4FF"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:fontFamily="sans" />
+    
 
     <!-- Character-led Bunny companion hero -->
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -116,116 +105,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:scrollbars="none"
-        android:fillViewport="false">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/autoModeButton"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginEnd="6dp"
-                android:text="✨ AUTO"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#6557E8" />
-
-            <Button
-                android:id="@+id/tradingModeButton"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_marginEnd="6dp"
-                android:text="📈 TRADING"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#263653" />
-
-            <Button
-                android:id="@+id/codingModeButton"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_marginEnd="6dp"
-                android:text="💻 CODING"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#263653" />
-
-            <Button
-                android:id="@+id/editingModeButton"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_marginEnd="6dp"
-                android:text="🎬 EDITING"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#263653" />
-
-            <Button
-                android:id="@+id/creatorModeButton"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:text="🎮 APP / GAME"
-                android:textAllCaps="false"
-                android:textSize="12sp"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#263653" />
-        </LinearLayout>
-    </HorizontalScrollView>
-
-    <Button
-        android:id="@+id/advancedToolsButton"
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginTop="6dp"
-        android:text="🧠 BUNNY ADVANCED CONTROL • Device tools"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold"
-        android:backgroundTint="#168C82" />
-
-    <Button
-        android:id="@+id/cryptoDashboardButton"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="8dp"
-        android:text="₿  BUNNY CRYPTO AI  •  Market Scanner"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:textStyle="bold"
-        android:backgroundTint="#5546D8" />
-
-    <Button
-        android:id="@+id/reelStudioButton"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="8dp"
-        android:text="🎬 BUNNY REEL STUDIO • फोटो ते Reel Editor"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#D64C91" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="6dp"
-        android:text="तुझं काम सांग, Bunny सुरू आहे"
-        android:textColor="#AAB7D2"
-        android:textSize="13sp" />
-
-    <ScrollView
+        <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -291,18 +171,5 @@
             android:textStyle="bold"
             android:backgroundTint="#6557E8" />
     </LinearLayout>
-    <LinearLayout
-        android:id="@+id/bunnyBottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:background="@drawable/bunny_panel">
-        <Button android:id="@+id/navHomeButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="⌂ Home" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#263653" android:textColor="#FFFFFF"/>
-        <Button android:id="@+id/navScanButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="◎ Scan" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#263653" android:textColor="#FFFFFF"/>
-        <Button android:id="@+id/navVoiceButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="🎙 Voice" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#6557E8" android:textColor="#FFFFFF"/>
-        <Button android:id="@+id/navToolsButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="⚙ Tools" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#263653" android:textColor="#FFFFFF"/>
-        <Button android:id="@+id/navChatButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="✉ Chat" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#263653" android:textColor="#FFFFFF"/>
-    </LinearLayout>
+    
 </LinearLayout>
