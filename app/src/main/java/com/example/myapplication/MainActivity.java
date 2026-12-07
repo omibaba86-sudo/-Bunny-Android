@@ -168,6 +168,24 @@ public class MainActivity extends AppCompatActivity {
         bindQuickPrompt(R.id.quickGameButton, "माझ्यासोबत एक छोटा मजेदार brain game खेळ.");
         bindQuickPrompt(R.id.quickStudyButton, "आजचा अभ्यास सुरू करूया. मला सोप्या भाषेत शिकव.");
         bindQuickPrompt(R.id.quickJournalButton, "माझ्यासाठी आजचा journal prompt दे आणि reflection लिहायला मदत कर.");
+        findViewById(R.id.navHomeButton).setOnClickListener(v ->
+                responseText.setText("नमस्कार भाऊ! Bunny home वर स्वागत आहे.\n\nVoice, Chat किंवा Quick Modes वापर."));
+        findViewById(R.id.navScanButton).setOnClickListener(v -> {
+            Intent camera = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            if (camera.resolveActivity(getPackageManager()) != null) {
+                startActivity(camera);
+            } else {
+                android.widget.Toast.makeText(this, "Camera app उपलब्ध नाही", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        findViewById(R.id.navVoiceButton).setOnClickListener(v -> startVoice());
+        findViewById(R.id.navToolsButton).setOnClickListener(v ->
+                startActivity(new Intent(this, AdvancedControlActivity.class)));
+        findViewById(R.id.navChatButton).setOnClickListener(v -> {
+            messageInput.requestFocus();
+            ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
+                    .showSoftInput(messageInput, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+        });
 
         autoModeButton.setOnClickListener(v -> selectExpertMode("AUTO"));
         tradingModeButton.setOnClickListener(v -> selectExpertMode("TRADING"));
