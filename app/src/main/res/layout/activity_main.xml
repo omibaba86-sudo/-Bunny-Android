@@ -72,70 +72,59 @@
         android:textStyle="bold"
         android:fontFamily="sans" />
 
-    <!-- Reference-inspired assistant home dashboard and one-tap modes -->
+    <!-- Reference-inspired immersive Bunny assistant home -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="9dp"
         android:padding="14dp"
         android:orientation="vertical"
         android:background="@drawable/bunny_panel">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Good evening, Bhau ✨"
-            android:textColor="#AAB7D2"
-            android:textSize="12sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="Bunny is ready."
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:textSize="22sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text=" बोलून सांग किंवा खालील quick actions निवड."
-            android:textColor="#C5CDE2"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:scrollbars="none">
-
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
-
-            <Button android:id="@+id/quickGameButton"
-                android:layout_width="wrap_content" android:layout_height="42dp"
-                android:layout_marginEnd="6dp" android:text="🎮 Games"
-                android:textAllCaps="false" android:textColor="#FFFFFF"
-                android:backgroundTint="#3B326F" />
-
-            <Button android:id="@+id/quickStudyButton"
-                android:layout_width="wrap_content" android:layout_height="42dp"
-                android:layout_marginEnd="6dp" android:text="📚 Study"
-                android:textAllCaps="false" android:textColor="#FFFFFF"
-                android:backgroundTint="#263F67" />
-
-            <Button android:id="@+id/quickJournalButton"
-                android:layout_width="wrap_content" android:layout_height="42dp"
-                android:text="📔 Journal"
-                android:textAllCaps="false" android:textColor="#FFFFFF"
-                android:backgroundTint="#49345D" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="GOOD EVENING ✨" android:textColor="#A9B8F5"
+                    android:textSize="11sp" android:textStyle="bold"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp" android:text="Bhau, Bunny is here."
+                    android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="22sp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp" android:text="बोल, शिक, तयार कर — मी मदत करते."
+                    android:textColor="#C5CDE2" android:textSize="12sp"/>
+            </LinearLayout>
+            <TextView android:layout_width="84dp" android:layout_height="94dp"
+                android:gravity="center" android:text="🐰" android:textSize="54sp"
+                android:background="@drawable/bunny_avatar"/>
         </LinearLayout>
-    </HorizontalScrollView>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:text="QUICK MODES"
+            android:textColor="#A9B8F5" android:textSize="10sp" android:textStyle="bold"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="7dp" android:orientation="horizontal">
+            <Button android:id="@+id/quickGameButton" android:layout_width="0dp"
+                android:layout_height="46dp" android:layout_weight="1" android:layout_marginEnd="4dp"
+                android:text="🎮 Game" android:textAllCaps="false" android:textSize="11sp"
+                android:textColor="#FFFFFF" android:backgroundTint="#3B326F"/>
+            <Button android:id="@+id/quickStudyButton" android:layout_width="0dp"
+                android:layout_height="46dp" android:layout_weight="1" android:layout_marginHorizontal="4dp"
+                android:text="📚 Padhai" android:textAllCaps="false" android:textSize="11sp"
+                android:textColor="#FFFFFF" android:backgroundTint="#263F67"/>
+            <Button android:id="@+id/quickJournalButton" android:layout_width="0dp"
+                android:layout_height="46dp" android:layout_weight="1" android:layout_marginStart="4dp"
+                android:text="📔 Journal" android:textAllCaps="false" android:textSize="11sp"
+                android:textColor="#FFFFFF" android:backgroundTint="#49345D"/>
+        </LinearLayout>
+    </LinearLayout>
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -311,5 +300,19 @@
             android:textSize="15sp"
             android:textStyle="bold"
             android:backgroundTint="#6557E8" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/bunnyBottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:background="@drawable/bunny_panel">
+        <Button android:id="@+id/navHomeButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="⌂ Home" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#263653" android:textColor="#FFFFFF"/>
+        <Button android:id="@+id/navScanButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="◎ Scan" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#263653" android:textColor="#FFFFFF"/>
+        <Button android:id="@+id/navVoiceButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="🎙 Voice" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#6557E8" android:textColor="#FFFFFF"/>
+        <Button android:id="@+id/navToolsButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="⚙ Tools" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#263653" android:textColor="#FFFFFF"/>
+        <Button android:id="@+id/navChatButton" android:layout_width="0dp" android:layout_height="42dp" android:layout_weight="1" android:text="✉ Chat" android:textAllCaps="false" android:textSize="10sp" android:backgroundTint="#263653" android:textColor="#FFFFFF"/>
     </LinearLayout>
 </LinearLayout>
