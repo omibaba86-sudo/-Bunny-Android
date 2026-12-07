@@ -24,7 +24,7 @@ const BUNNY_NATIVE_TOOL_SCHEMAS = [
   {type:"function",name:"search_maps",description:"Open Google Maps directions/search for destination.",parameters:{type:"object",properties:{destination:{type:"string"}},required:["destination"],additionalProperties:false}},
   {type:"function",name:"send_sms",description:"Prepare an SMS composer draft; user reviews and taps Send.",parameters:{type:"object",properties:{recipient:{type:"string"},number:{type:"string"},message:{type:"string"}},required:["message"],additionalProperties:false}},
   {type:"function",name:"whatsapp_message",description:"Open WhatsApp chat with prefilled message; user reviews and taps Send.",parameters:{type:"object",properties:{recipient:{type:"string"},number:{type:"string"},message:{type:"string"}},required:["message"],additionalProperties:false}}
-];
+  {type:"function",name:"whatsapp_share_video",description:"Let the user choose a video and open WhatsApp share composer; never sends without user confirmation.",parameters:{type:"object",properties:{caption:{type:"string"}},additionalProperties:false}},\n];
 // ToolEngine aliases also accept stock_quote/share_quote/crypto_quote, open_system_settings,
 // system_diagnostics/storage_diagnostics/network_diagnostics, create_timer/add_calendar_event,
 // share_content/search_web/open_url/navigate/send_message/whatsapp/send_whatsapp/open_whatsapp_chat.
