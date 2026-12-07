@@ -52,17 +52,17 @@ public class ReelMakerActivity extends Activity {
         root.setBackgroundColor(0xFF080D18);
         TextView title=new TextView(this); title.setText("🎬 Bunny Reel Studio"); title.setTextColor(0xFFF4F6FF); title.setTextSize(25); root.addView(title);
         TextView info=new TextView(this);
-        info.setText("✨ Bunny topic वरून 18-sec vertical MP4 Reel बनवतो: animated story cards, Marathi emotional hooks, captions आणि CTA. CapCut/AI Reel app install नको. Gallery Movies/Bunny मध्ये export. Offline render animated cards आहे; actual generated footage/voice/music साठी configured AI backend लागतो.");
+        info.setText("🎬 Bunny चा Real AI Reel mode: topic वरून cinematic moving scenes, natural characters, camera motion आणि Marathi voice/captions असलेला vertical MP4 मागवतो. Gallery → Movies/Bunny मध्ये save. AI video service जोडलेली नसेल तर fake card-video तयार करणार नाही.");
         info.setTextColor(0xFFDCE4FF); info.setTextSize(15); info.setPadding(0,16,0,18); root.addView(info);
         topicInput=new EditText(this); topicInput.setSingleLine(false); topicInput.setMinLines(2); topicInput.setHint("Reel चा विषय लिहा (उदा. एकतर्फी प्रेमाची गोष्ट)"); topicInput.setTextColor(0xFFFFFFFF); topicInput.setHintTextColor(0xFF9AA8C7); root.addView(topicInput);
-        button("🚀 माझ्यासाठी Reel तयार कर (Auto MP4)",root).setOnClickListener(v->generateTopicReel());
-        button("💘 Smart Reel Package + Free MP4",root).setOnClickListener(v->showSmartReelPackage());
+        button("🎬 Real AI Cinematic Reel तयार कर",root).setOnClickListener(v->generateTopicReel());
+        
         button("📲 Instagram वर Share latest Reel",root).setOnClickListener(v->shareLatestReel());
         button("🖼️ फोटो निवडा (1–10)",root).setOnClickListener(v->pickImages());
-        button("🎞️ Instagram Reel (photos + cinematic text)",root).setOnClickListener(v->renderLocalReel());
-        button("🆓 Topic Text Reel (Free MP4)",root).setOnClickListener(v->renderTextReel());
+        
+        
         button("HTTPS AI Reel Backend सेट करा (optional)",root).setOnClickListener(v->configureEndpoint());
-        button("🌐 Optional: External AI footage generate",root).setOnClickListener(v->generateTopicReel());
+        
         button("दररोज Auto-Reel सुरू करा",root).setOnClickListener(v->startDaily());
         button("Daily Auto-Reel बंद करा",root).setOnClickListener(v->{WorkManager.getInstance(this).cancelUniqueWork("bunny_daily_reel_periodic");WorkManager.getInstance(this).cancelUniqueWork("bunny_daily_reel_now");Toast.makeText(this,"Daily automation बंद केली.",Toast.LENGTH_LONG).show();updateStatus();});
         status=new TextView(this); status.setTextColor(0xFFDCE4FF); status.setTextSize(14); status.setPadding(0,16,0,24); root.addView(status);
@@ -177,7 +177,7 @@ public class ReelMakerActivity extends Activity {
         }
         androidx.work.Data input=new androidx.work.Data.Builder()
                 .putString("topic",topic).putString("language","mr")
-                .putString("style","recurring Bunny mascot avatar: cute premium anthropomorphic white bunny, soft cream-white fur, large warm brown expressive eyes, small pink nose, upright ears with blush-pink inner fur, rose-gold accent, pastel lavender jacket; keep same recognizable face, fur, ears, outfit and proportions in every shot; cinematic 3D animation, expressive acting, luxury detailed backgrounds, emotional viral short-form story")
+                .putString("style","original cinematic live-action-style Indian short film, realistic adult Indian characters with natural faces and expressive acting, authentic locations, cinematic camera movement, closeups and wide shots, dramatic but believable lighting, fluid motion, emotionally engaging viral short-form storytelling; NOT animated text cards, NOT slideshow, NOT static backgrounds, NOT talking typography, no Bunny mascot unless topic explicitly requests it")
                 .putInt("duration_seconds",18).putString("aspect_ratio","9:16").build();
         OneTimeWorkRequest req=new OneTimeWorkRequest.Builder(DailyReelWorker.class).setInputData(input).setConstraints(networkConstraints()).build();
         WorkManager wm=WorkManager.getInstance(this);
