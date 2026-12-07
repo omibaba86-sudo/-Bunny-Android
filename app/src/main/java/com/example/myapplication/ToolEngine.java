@@ -125,7 +125,10 @@ public class ToolEngine {
                 case "send_message":
                     return composeSms(args);
 
-                case "whatsapp_share_video":\n                    return shareWhatsAppVideo(args);\n\n                case "whatsapp_message":
+                case "whatsapp_share_video":
+                    return shareWhatsAppVideo(args);
+
+                case "whatsapp_message":
                 case "whatsapp":
                 case "send_whatsapp":
                 case "open_whatsapp_chat":
